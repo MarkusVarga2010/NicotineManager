@@ -1921,6 +1921,15 @@ td.mono,.mono{white-space:nowrap}
 @media(max-width:640px){.ac-due{flex-wrap:wrap}.ac-due>div{flex-basis:70%}.ac-due .btn{width:100%}
 .ac-due .btn{text-align:center;justify-content:center}
 .main div[style*="flex-wrap:wrap"]>input,.main div[style*="flex-wrap:wrap"]>select{flex:1 1 100%;width:100%!important;min-width:0!important;box-sizing:border-box}}
+/* ══════════ ZAHLART-AUSWAHL ══════════ */
+#payq{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,9,12,.6);backdrop-filter:blur(8px)}
+.pq-box{width:min(460px,100%);padding:28px;border-radius:26px;background:var(--paper2);border:1px solid var(--line2);box-shadow:0 60px 120px -40px rgba(0,0,0,.8);text-align:center;animation:slideUp .3s var(--ease2) both}
+.pq-box h3{margin:0 0 4px;font:600 22px 'Space Grotesk',sans-serif;letter-spacing:-.02em}.pq-box p{margin:0 0 20px;color:var(--ink-soft)}
+.pq-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.pq-row button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 10px;border-radius:20px;border:1px solid var(--line2);background:var(--paper3);color:var(--ink);cursor:pointer;transition:transform .18s var(--ease2),border-color .18s,box-shadow .18s}
+.pq-row button:hover{transform:translateY(-2px);border-color:var(--sage)}
+.pq-row button.on{border-color:var(--sage);box-shadow:0 0 0 3px color-mix(in srgb,var(--sage) 22%,transparent)}
+.pq-row span{font-size:34px}.pq-row b{font-size:16px}.pq-row small{color:var(--ink-faint);font-size:12px}
 </style>
 </head>
 <body>
@@ -3244,7 +3253,7 @@ alter table profiles add column if not exists adresse text;</pre>
 <ul><li><b>Verfolgungslink:</b> Jede Bestellung hat einen geheimen Link. Dein Kunde sieht damit ohne Anmeldung Stationen, Hinweise und Termin.</li><li><b>Erinnerung:</b> Wartet eine Bestellung seit 3 Tagen oder länger, erscheint „⏳ seit X T“. Ein Klick bereitet eine Nachricht vor.</li></ul>
 </section>
 <section class="hb-ch" id="hb-ch-6"><h1>6. Bezahlen und Rechnung</h1>
-<ol><li>Tippe bei der Bestellung auf <b>Bezahlt</b>.</li><li>Die App fragt: <b>„Rechnung jetzt als PDF herunterladen?“</b> Mit „OK“ bekommst du die Rechnung.</li><li>Später findest du sie im Bestell-Detail oder unter <b>Buchhaltung</b>.</li></ol>
+<ol><li>Tippe bei der Bestellung auf <b>Bezahlt</b>.</li><li>Die App fragt: <b>„Rechnung jetzt als PDF herunterladen?“</b> Mit „OK“ bekommst du die Rechnung.</li><li>Die App fragt dich: <b>Bar</b> oder <b>Überweisung</b>? Bei Überweisung stehen IBAN und ein QR-Code zum Bezahlen auf der Rechnung. Bei Bar steht dort „Barzahlung“ und kein IBAN. Im Rechnungsarchiv kannst du die Zahlart mit dem Symbol 💶 / 🏦 später ändern.</li><li>Später findest du sie im Bestell-Detail oder unter <b>Buchhaltung</b>.</li></ol>
 <h2>Deine Rechnungsdaten</h2>
 <p>Trage <b>einmal</b> unter <b>Einstellungen → Rechnung &amp; Briefkopf</b> Name, Adresse, IBAN, Zahlungsziel, Umsatzsteuer und Logo ein. Eine Vorschau zeigt dir, wie deine Rechnung aussieht.</p>
 <p>Jede Rechnung bekommt eine <b>eigene Nummer</b>, die hochzählt (zum Beispiel RE-2026-00001). Lädst du dieselbe Rechnung noch einmal, bleibt die Nummer gleich.</p>
@@ -3337,7 +3346,7 @@ alter table profiles add column if not exists adresse text;</pre>
 <ul><li><b>Verfolgungslink:</b> Jede Bestellung hat einen geheimen Link. Dein Kunde sieht damit ohne Anmeldung Stationen, Hinweise und Termin.</li><li><b>Erinnerung:</b> Wartet eine Bestellung seit 3 Tagen oder länger, erscheint „⏳ seit X T“. Ein Klick bereitet eine Nachricht vor.</li></ul>
 </section>
 <section class="hb-ch" id="hb-ch-7"><h1>7. Bezahlen und Rechnung</h1>
-<ol><li>Tippe bei der Bestellung auf <b>Bezahlt</b>.</li><li>Die App fragt: <b>„Rechnung jetzt als PDF herunterladen?“</b> Mit „OK“ bekommst du die Rechnung.</li><li>Später findest du sie im Bestell-Detail oder unter <b>Buchhaltung</b>.</li></ol>
+<ol><li>Tippe bei der Bestellung auf <b>Bezahlt</b>.</li><li>Die App fragt: <b>„Rechnung jetzt als PDF herunterladen?“</b> Mit „OK“ bekommst du die Rechnung.</li><li>Die App fragt dich: <b>Bar</b> oder <b>Überweisung</b>? Bei Überweisung stehen IBAN und ein QR-Code zum Bezahlen auf der Rechnung. Bei Bar steht dort „Barzahlung“ und kein IBAN. Im Rechnungsarchiv kannst du die Zahlart mit dem Symbol 💶 / 🏦 später ändern.</li><li>Später findest du sie im Bestell-Detail oder unter <b>Buchhaltung</b>.</li></ol>
 <h2>Deine Rechnungsdaten</h2>
 <p>Trage <b>einmal</b> unter <b>Einstellungen → Rechnung &amp; Briefkopf</b> Name, Adresse, IBAN, Zahlungsziel, Umsatzsteuer und Logo ein. Eine Vorschau zeigt dir, wie deine Rechnung aussieht.</p>
 <p>Jede Rechnung bekommt eine <b>eigene Nummer</b>, die hochzählt (zum Beispiel RE-2026-00001). Lädst du dieselbe Rechnung noch einmal, bleibt die Nummer gleich.</p>
@@ -8167,7 +8176,7 @@ function printInvoiceFromDetail(){
 const INV_DEFAULTS={firma:'',name:'',zusatz:'',strasse:'',plz:'',ort:'',land:'Österreich',uid:'',email:'',telefon:'',web:'',bank:'',iban:'',bic:'',ziel:14,ust:0,steuerhinweis:'',prefix:'RE',intro:'',outro:'Vielen Dank für Ihren Einkauf!',farbe:'#FF7A29'};
 const INV_FIELDS=['firma','name','zusatz','strasse','plz','ort','land','uid','email','telefon','web','bank','iban','bic','ziel','ust','steuerhinweis','prefix','intro','outro','farbe'];
 let INV=Object.assign({},INV_DEFAULTS);
-let INVN={n:{},map:{},cn:{},m:{}};
+let INVN={n:{},map:{},cn:{},m:{},pay:{}};
 const r2=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
 function loadInvProfile(authUser){
   let m={};
@@ -8175,7 +8184,7 @@ function loadInvProfile(authUser){
   if(!Object.keys(m).length){ try{ m=JSON.parse(localStorage.getItem('nf_inv_'+(authUser&&authUser.id))||'{}')||{}; }catch(e){ m={}; } }
   INV=Object.assign({},INV_DEFAULTS,m);
   let q={}; try{ q=(authUser&&authUser.user_metadata&&authUser.user_metadata.inv_n)||JSON.parse(localStorage.getItem('nf_invn_'+(authUser&&authUser.id))||'{}')||{}; }catch(e){}
-  INVN={n:q.n||{},map:q.map||{},cn:q.cn||{},m:q.m||{}};
+  INVN={n:q.n||{},map:q.map||{},cn:q.cn||{},m:q.m||{},pay:q.pay||{},lastPay:q.lastPay||null};
 }
 function hex2rgb(h){ const m=/^#?([0-9a-f]{6})$/i.exec(String(h||'')); const n=m?parseInt(m[1],16):0xFF7A29; return [(n>>16)&255,(n>>8)&255,n&255]; }
 function ibanOk(s){
@@ -8261,12 +8270,12 @@ function invEpcQr(iban,bic,name,amount,ref){
 function buildInvoicePdf(b,k,cn){
   const { jsPDF }=window.jspdf;
   const doc=new jsPDF({unit:'mm',format:'a4'});
-  const W=210,H=297,L=22,R=W-18, acc=hex2rgb(INV.farbe), s=invSender(), rec=invRecipient(b,k), logo=invGetLogo(), nr=cn?cn.nr:invNumber(b);
+  const W=210,H=297,L=22,R=W-18, acc=hex2rgb(INV.farbe), s=invSender(), rec=invRecipient(b,k), logo=invGetLogo(), nr=cn?cn.nr:invNumber(b), pay=(INVN.pay||{})[b.id]||'ueberweisung';
   const rate=Math.max(0,Number(INV.ust)||0);
-  const tintAcc=acc.map(v=>Math.round(v+(255-v)*0.92)); const ink=[24,26,31], grey=[116,121,130], light=[228,230,234], tint=[246,247,249];
+  const tintAcc=acc.map(v=>Math.round(v+(255-v)*0.92)), tint2=acc.map(v=>Math.round(v+(255-v)*0.84)); const ink=[24,26,31], grey=[116,121,130], light=[228,230,234], tint=[246,247,249];
   const tx=(t,x,y,o)=>doc.text(String(t),x,y,o);
   const font=(st,sz,c)=>{ doc.setFont('helvetica',st); doc.setFontSize(sz); doc.setTextColor(...c); };
-  const stripe=(first)=>{ doc.setFillColor(...tintAcc); doc.rect(6,0,W-6,first?42:24,'F'); doc.setFillColor(...acc); doc.rect(0,0,6,H,'F'); };
+  const stripe=(first)=>{ doc.setFillColor(...tintAcc); doc.rect(6,0,W-6,first?42:24,'F'); if(first){ doc.setFillColor(...tint2); doc.circle(W-4,6,30,'F'); doc.circle(W-40,-10,16,'F'); } doc.setFillColor(...acc); doc.rect(0,0,6,H,'F'); };
   const miniHead=()=>{ stripe(false); font('bold',9,ink); tx(s.name.slice(0,40),L,16); font('normal',9,grey); tx('Rechnung '+nr,R,16,{align:'right'}); };
 
   // ── Kopf ──
@@ -8289,15 +8298,17 @@ function buildInvoicePdf(b,k,cn){
   const rows=[['Rechnungsdatum',invDate(b.date)],['Leistungsdatum',invDate(b.deliveredAt||b.date)]];
   if(b.fuerLieferant) rows.push(['Konto',usernameOf(b.userId)]); else if(k) rows.push(['Kundennummer','K-'+String(k.id).padStart(4,'0')]);
   if(!b.paid && Number(INV.ziel)>0) rows.push(['Zahlbar bis',invDate(invAddDays(b.date,INV.ziel))]);
+  if(!cn) rows.push(['Zahlungsart',pay==='bar'?'Bar':'Überweisung']);
   doc.setFillColor(...tint); doc.roundedRect(118,46,R-118,8+rows.length*6.2,3,3,'F');
   rows.forEach((r,i)=>{ const y=54+i*6.2; font('normal',8.5,grey); tx(r[0],123,y); font('bold',8.5,ink); tx(r[1],R-5,y,{align:'right'}); });
 
   // ── Status & Einleitung ──
-  let y=92; const chip=cn?['GUTSCHRIFT',[185,80,60]]:(b.paid?['BEZAHLT',[46,139,87]]:['OFFEN',[196,120,20]]);
-  doc.setDrawColor(...chip[1]); doc.setLineWidth(0.4); doc.roundedRect(L,y-4.6,22,7,3.5,3.5,'S'); font('bold',8,chip[1]); tx(chip[0],L+11,y+0.1,{align:'center'});
+  let y=98; const chip=cn?['GUTSCHRIFT',[185,80,60]]:(b.paid?['BEZAHLT',[46,139,87]]:['OFFEN',[196,120,20]]);
+  { const cw=cn?30:22; doc.setFillColor(...chip[1].map(v=>Math.round(v+(255-v)*0.86))); doc.roundedRect(L,y-4.6,cw,7,3.5,3.5,'F'); font('bold',8,chip[1]); tx(chip[0],L+cw/2,y+0.1,{align:'center'}); }
   { const _t=r2(displayTotal(b)), _v=(!b.paid&&b.vorauszahlung>0)?r2(restAmount(b)):_t;
-    font('normal',8.5,grey); tx(cn?'Gutschriftsbetrag':(b.paid?'Bezahlter Betrag':'Zu zahlen'),R,y-4.4,{align:'right'});
-    font('bold',19,cn?[185,80,60]:(b.paid?[46,139,87]:ink)); tx(pdfMoney(_v),R,y+3.6,{align:'right'}); }
+    doc.setFillColor(...tintAcc); doc.roundedRect(R-66,y-10,66,19,4,4,'F');
+    font('normal',8,grey); tx(cn?'Gutschriftsbetrag':(b.paid?'Bezahlter Betrag':'Zu zahlen'),R-61,y-3.6);
+    font('bold',16,cn?[185,80,60]:(b.paid?[46,139,87]:ink)); tx(pdfMoney(_v),R-5,y+4.6,{align:'right'}); }
   y+=10;
   if(INV.intro){ font('normal',9.5,ink); const t=doc.splitTextToSize(INV.intro,R-L); doc.text(t,L,y); y+=t.length*4.6+3; }
 
@@ -8310,7 +8321,7 @@ function buildInvoicePdf(b,k,cn){
   doc.autoTable({
     head:[['Pos.','Bezeichnung','Menge','Einzelpreis','Betrag']], body, startY:y, margin:{left:L,right:W-R,top:30,bottom:34}, theme:'plain',
     styles:{font:'helvetica',fontSize:9.5,textColor:ink,cellPadding:{top:3.4,bottom:3.4,left:2,right:2},lineWidth:0},
-    headStyles:{textColor:grey,fontStyle:'bold',fontSize:8},
+    headStyles:{textColor:ink,fillColor:tintAcc,fontStyle:'bold',fontSize:8},
     columnStyles:{0:{cellWidth:12,textColor:grey},2:{halign:'right',cellWidth:18},3:{halign:'right',cellWidth:30},4:{halign:'right',cellWidth:30,fontStyle:'bold'}},
     didParseCell:(d)=>{ if(d.section==='head' && d.column.index>=2) d.cell.styles.halign='right'; },
     didDrawCell:(d)=>{
@@ -8335,7 +8346,7 @@ function buildInvoicePdf(b,k,cn){
     line('Nettobetrag',pdfMoney(net));
     line(`Umsatzsteuer ${String(rate).replace('.',',')} %`,pdfMoney(vat));
   }
-  q+=1.5; doc.setFillColor(...ink); doc.roundedRect(sx-4,q-5.6,R-sx+4,12.5,3,3,'F');
+  q+=1.5; doc.setFillColor(...ink); doc.roundedRect(sx-4,q-5.6,R-sx+4,12.5,3,3,'F'); doc.setFillColor(...acc); doc.roundedRect(sx-4,q-5.6,3,12.5,1.5,1.5,'F');
   font('normal',9,[205,209,216]); tx(rate>0?'Gesamt (brutto)':'Gesamtbetrag',sx+1,q+2.2);
   font('bold',14,[255,255,255]); tx(pdfMoney(total),R-4,q+2.8,{align:'right'}); q+=13;
   let rest=total;
@@ -8349,14 +8360,15 @@ function buildInvoicePdf(b,k,cn){
   const note=(INV.steuerhinweis||(rate>0?`Alle Preise verstehen sich inklusive ${String(rate).replace('.',',')} % Umsatzsteuer.`:'Gemäß § 6 Abs. 1 Z 27 UStG wird keine Umsatzsteuer berechnet.'));
   font('normal',8.5,grey); const nl=doc.splitTextToSize(note,R-L);
   const showPay=!b.paid && rest>0;
-  const qr=(showPay&&INV.iban)?invEpcQr(INV.iban,INV.bic,s.name,rest,nr):null;
-  const ph=qr?36:(showPay?(INV.iban?31:15):15);
+  const qr=(showPay&&INV.iban&&pay!=='bar')?invEpcQr(INV.iban,INV.bic,s.name,rest,nr):null;
+  const ph=qr?36:(showPay?(INV.iban&&pay!=='bar'?31:15):15);
   if(q+nl.length*4+ph+22>H-30){ doc.addPage(); miniHead(); q=32; }
   doc.text(nl,L,q); q+=nl.length*4+5;
   doc.setFillColor(...tint); doc.roundedRect(L,q,R-L,ph,3,3,'F');
   const tl=[];
   if(cn){ tl.push(['b','Gutschrift zu Rechnung '+invNumber(b)]); tl.push(['n','Der Betrag wird erstattet bzw. mit offenen Forderungen verrechnet.']); }
-  else if(b.paid){ tl.push(['b','Zahlung erhalten']); tl.push(['n',`Der Betrag wurde${b.paidAt?' am '+invDate(b.paidAt):''} dankend erhalten.`]); }
+  else if(b.paid){ tl.push(['b',pay==='bar'?'Bar bezahlt':'Zahlung erhalten']); tl.push(['n',`Der Betrag wurde${b.paidAt?' am '+invDate(b.paidAt):''}${pay==='bar'?' bar':''} dankend erhalten.`]); }
+  else if(rest>0&&pay==='bar'){ tl.push(['b',`Barzahlung: ${pdfMoney(rest)}${Number(INV.ziel)>0?' bis zum '+invDate(invAddDays(b.date,INV.ziel)):''}`]); tl.push(['n','Bitte begleichen Sie den Betrag bar bei der Übergabe.']); }
   else if(rest>0){
     tl.push(['b',`Bitte überweisen Sie ${pdfMoney(rest)}${Number(INV.ziel)>0?' bis zum '+invDate(invAddDays(b.date,INV.ziel)):''}`]);
     tl.push(['n','Verwendungszweck: '+nr]);
@@ -8371,7 +8383,7 @@ function buildInvoicePdf(b,k,cn){
   const pages=doc.internal.getNumberOfPages();
   for(let i=1;i<=pages;i++){
     doc.setPage(i);
-    doc.setDrawColor(...light); doc.setLineWidth(0.3); doc.line(L,H-26,R,H-26);
+    doc.setDrawColor(...light); doc.setLineWidth(0.3); doc.line(L,H-26,R,H-26); doc.setDrawColor(...acc); doc.setLineWidth(0.9); doc.line(L,H-26,L+24,H-26); doc.setDrawColor(...light); doc.setLineWidth(0.3);
     font('normal',7.5,grey);
     const c1=[s.name,s.strasse,s.ortLine].filter(Boolean);
     const c2=[s.telefon?'Tel. '+s.telefon:'',s.email,s.web].filter(Boolean);
@@ -9731,7 +9743,7 @@ const archiv=()=>sales().filter(b=>INVN.map[b.id]).sort((a,b)=>INVN.map[b.id]<IN
 const st=b=>cn()[b.id]?'<span class="ac-b x">Storniert</span>':b.paid?'<span class="ac-b ok">Bezahlt</span>':overdue(b)?'<span class="ac-b late">Überfällig</span>':'<span class="ac-b">Offen</span>';
 function vArchiv(){
   const l=archiv(); if(!l.length) return '<p class="ac-e">Noch keine Rechnungen erstellt. Sie erscheinen hier, sobald du eine Rechnung herunterlädst.</p>';
-  return '<div class="ac-bar"><button class="btn btn-ghost" onclick="acctCsv()">CSV-Export</button></div><div class="ac-t">'+l.map(b=>`<div class="ac-r"><b>${E(INVN.map[b.id])}</b><span>${E(invDate(b.date))}</span><span class="g">${E(cust(b))}</span><span class="m">${E(pdfMoney(b.total))}</span>${st(b)}<span class="a"><button class="btn btn-ghost" onclick="acctInv(${JSON.stringify(b.id)})">Rechnung</button><button class="btn btn-ghost" onclick="acctShare(${JSON.stringify(b.id)})">Senden</button>${cn()[b.id]?`<button class="btn btn-ghost" onclick="acctCn(${JSON.stringify(b.id)})">Gutschrift</button>`:`<button class="btn btn-ghost" onclick="acctStorno(${JSON.stringify(b.id)})">Storno</button>`}</span></div>`).join('')+'</div>';
+  return '<div class="ac-bar"><button class="btn btn-ghost" onclick="acctCsv()">CSV-Export</button></div><div class="ac-t">'+l.map(b=>`<div class="ac-r"><b>${E(INVN.map[b.id])}</b><span>${E(invDate(b.date))}</span><span class="g">${E(cust(b))}</span><span class="m">${E(pdfMoney(b.total))}</span>${st(b)}<span class="a"><button class="btn btn-ghost" onclick="acctInv(${JSON.stringify(b.id)})">Rechnung</button><button class="btn btn-ghost" title="Zahlart ändern" onclick="acctPay(${JSON.stringify(b.id)})">${(INVN.pay||{})[b.id]==='bar'?'💶':'🏦'}</button><button class="btn btn-ghost" onclick="acctShare(${JSON.stringify(b.id)})">Senden</button>${cn()[b.id]?`<button class="btn btn-ghost" onclick="acctCn(${JSON.stringify(b.id)})">Gutschrift</button>`:`<button class="btn btn-ghost" onclick="acctStorno(${JSON.stringify(b.id)})">Storno</button>`}</span></div>`).join('')+'</div>';
 }
 function vMahn(){
   const l=sales().filter(overdue); if(!l.length) return '<p class="ac-e">Keine überfälligen Rechnungen. 🎉</p>';
@@ -9757,7 +9769,7 @@ const byId=id=>S.bestellungen.find(x=>String(x.id)===String(id));
 window.acctTab=k=>{ tab=k; render(); };
 window.acctCsv=csv;
 window.acctInv=id=>{ const b=byId(id); if(b) printInvoice(b.id); };
-window.acctShare=async id=>{ const b=byId(id); if(!b) return; const nr=INVN.map[b.id], doc=buildInvoicePdf(b,kOf(b)), file=new File([doc.output('blob')],nr+'.pdf',{type:'application/pdf'});
+window.acctShare=async id=>{ const b=byId(id); if(!b) return; if(!(INVN.pay||{})[b.id]){ askPay(b,()=>acctShare(id)); return; } const nr=INVN.map[b.id], doc=buildInvoicePdf(b,kOf(b)), file=new File([doc.output('blob')],nr+'.pdf',{type:'application/pdf'});
   try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'Rechnung '+nr,text:`Rechnung ${nr} von ${invSender().name}`}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
   doc.save(nr+'.pdf'); location.href='mailto:?subject='+encodeURIComponent('Rechnung '+nr)+'&body='+encodeURIComponent('Hallo,\n\nanbei die Rechnung '+nr+'. Das PDF wurde auf dein Gerät geladen, bitte hänge es an diese E-Mail an.\n\nFreundliche Grüße\n'+invSender().name); };
 window.acctCn=id=>{ const b=byId(id); if(b&&cn()[b.id]) cnPdf(b); };
@@ -9871,6 +9883,30 @@ const ot=window.openBsTrack; window.openBsTrack=function(id){ const b=S.bestellu
   const gi=kids.findIndex(e=>e.classList.contains('nav-group')&&/Konto/.test(e.textContent)); if(gi<0) return;
   kids.forEach((e,i)=>{ if(i>=gi&&!mine.includes(e.id)) e.style.order=2; });
   mine.forEach(id=>{ const e=document.getElementById(id); if(e) e.style.order=1; });
+})();
+</script>
+<script>
+(function(){
+/* Zahlart der Rechnung: Bar oder Überweisung */
+function persist(){ try{ localStorage.setItem('nf_invn_'+currentUserId,JSON.stringify(INVN)); }catch(e){} try{ sb.auth.updateUser({data:{inv_n:INVN}}).catch(()=>{}); }catch(e){} }
+window.askPay=function(b,cb){
+  const last=INVN.lastPay||'ueberweisung', o=document.createElement('div'); o.id='payq';
+  o.innerHTML=`<div class="pq-box" role="dialog" aria-label="Zahlart"><h3>Wie wird bezahlt?</h3><p>Die Auswahl steht danach auf der Rechnung.</p><div class="pq-row"><button type="button" data-p="bar" class="${last==='bar'?'on':''}"><span>💶</span><b>Bar</b><small>Zahlung bei Übergabe</small></button><button type="button" data-p="ueberweisung" class="${last!=='bar'?'on':''}"><span>🏦</span><b>Überweisung</b><small>mit IBAN und QR-Code</small></button></div><button type="button" class="btn btn-ghost pq-x">Abbrechen</button></div>`;
+  document.body.appendChild(o);
+  const close=()=>{ o.remove(); document.removeEventListener('keydown',esc); }, esc=e=>{ if(e.key==='Escape') close(); };
+  document.addEventListener('keydown',esc);
+  o.addEventListener('mousedown',e=>{ if(e.target===o) close(); });
+  o.querySelector('.pq-x').onclick=close;
+  o.querySelectorAll('[data-p]').forEach(btn=>btn.onclick=()=>{ INVN.pay=INVN.pay||{}; INVN.pay[b.id]=btn.dataset.p; INVN.lastPay=btn.dataset.p; persist(); close(); cb&&cb(); });
+  setTimeout(()=>o.querySelector('.on')?.focus(),0);
+};
+const pi=window.printInvoice;
+window.printInvoice=function(id){
+  const b=S.bestellungen.find(x=>x.id===id), self=this;
+  if(b&&invAllowed(b)&&!(INVN.pay||{})[b.id]) return askPay(b,()=>pi.call(self,id));
+  return pi.call(self,id);
+};
+window.acctPay=id=>{ const b=S.bestellungen.find(x=>String(x.id)===String(id)); if(b) askPay(b,()=>{ try{ acctTab('archiv'); }catch(e){} }); };
 })();
 </script>
 </body>
