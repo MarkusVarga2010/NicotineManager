@@ -9927,5 +9927,376 @@ window.printInvoice=function(id){
 window.acctPay=id=>{ const b=S.bestellungen.find(x=>String(x.id)===String(id)); if(b) askPay(b,()=>{ try{ acctTab('archiv'); }catch(e){} }); };
 })();
 </script>
+   <!-- ══════════════════════════════════════════════════════════════════
+     BUCHHALTUNG · Erweiterung 22.3
+     EINFÜGEN: ganz am Ende von index.html, direkt VOR dem </body>.
+     Nichts anderes ändern oder löschen. Zum Rückgängigmachen diesen Block wieder entfernen.
+     ══════════════════════════════════════════════════════════════════ -->
+<style>
+.ed-bg{position:fixed;inset:0;z-index:9600;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;background:rgba(8,9,12,.62);backdrop-filter:blur(8px)}
+.ed-box{width:min(680px,100%);margin:auto;padding:26px;border-radius:24px;background:var(--paper2);border:1px solid var(--line2);box-shadow:0 60px 120px -40px rgba(0,0,0,.8)}
+.ed-box h3{margin:0 0 4px;font:600 22px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.ed-box textarea{width:100%;resize:vertical;line-height:1.5}
+.ed-foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.ed-chk{display:flex;gap:8px;align-items:center;font-size:12px;margin-top:8px;cursor:pointer}
+.ed-chk input{width:auto;margin:0}
+.gs-h,.gs-r{display:grid;grid-template-columns:1fr 72px 104px 34px;gap:8px;align-items:center;margin-bottom:8px}
+.gs-h{font:600 10px 'JetBrains Mono',monospace;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.gs-sum{display:flex;justify-content:space-between;padding:12px 14px;margin:6px 0 14px;border-radius:14px;background:var(--paper3);font-weight:600}
+.ac-k.k4{grid-template-columns:repeat(4,1fr);margin-top:12px}
+.ac-r .a{flex-wrap:wrap;justify-content:flex-end}
+.ac-sql{font-size:11px;background:var(--paper3);border-radius:12px;padding:12px;overflow-x:auto;white-space:pre-wrap;text-align:left}
+@media(max-width:760px){.ac-k.k4{grid-template-columns:1fr 1fr}.gs-h,.gs-r{grid-template-columns:1fr 56px 86px 32px}}
+</style>
+<script>
+(function(){
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sales=()=>S.bestellungen.filter(b=>invAllowed(b)&&!(b.fuerLieferant&&b.userId===currentUserId));
+const kOf=b=>S.kunden.find(x=>x.id===b.kId);
+const cust=b=>invRecipient(b,kOf(b)).name;
+const cn=()=>INVN.cn||(INVN.cn={}), mh=()=>INVN.m||(INVN.m={});
+const save=()=>invPersist();
+const dueOf=b=>invAddDays(b.date,INV.ziel||14);
+const byId=id=>S.bestellungen.find(x=>String(x.id)===String(id));
+const payOf=b=>(INVN.pay||{})[b.id]||'';
+const pk=b=>{ const p=payOf(b); return p==='bar'?'bar':p?'ue':'na'; };
+const warn=m=>showToast(m,'⚠');
+const MN=['Zahlungserinnerung','1. Mahnung','Letzte Mahnung'];
+let tab='archiv', box=null, DOCS=[], docsMissing=false, docsUid=null, TPL={};
+
+/* ───────── Vorlagen ───────── */
+const TPLD={
+ m1:{betreff:'Zahlungserinnerung',tage:7,gebuehr:0,text:'Sehr geehrte Damen und Herren,\n\nzu unserer Rechnung {rechnung} vom {datum} über {betrag} konnten wir bis heute keinen Zahlungseingang feststellen. Möglicherweise hat sich Ihre Zahlung mit diesem Schreiben überschnitten.\n\nWir bitten Sie, den offenen Betrag bis zum {frist} zu überweisen.\n\nFreundliche Grüße\n{absender}'},
+ m2:{betreff:'1. Mahnung',tage:5,gebuehr:0,text:'Sehr geehrte Damen und Herren,\n\ntrotz unserer Zahlungserinnerung ist die Rechnung {rechnung} vom {datum} über {betrag} noch offen. Sie war am {faellig} fällig.\n\nWir bitten Sie, den Betrag umgehend, spätestens bis zum {frist}, zu begleichen.\n\nFreundliche Grüße\n{absender}'},
+ m3:{betreff:'Letzte Mahnung',tage:5,gebuehr:0,text:'Sehr geehrte Damen und Herren,\n\ndie Rechnung {rechnung} vom {datum} über {betrag} ist trotz mehrfacher Aufforderung nicht beglichen.\n\nDies ist unsere letzte Mahnung. Bitte überweisen Sie den Betrag bis zum {frist}. Andernfalls behalten wir uns weitere Schritte vor.\n\nFreundliche Grüße\n{absender}'},
+ g:{text:'Wir schreiben Ihnen die unten angeführten Positionen zu unserer Rechnung {rechnung} vom {datum} gut.'}
+};
+const tpl=k=>Object.assign({},TPLD[k],TPL[k]||{});
+const fill=(txt,m)=>String(txt==null?'':txt).replace(/\{(\w+)\}/g,(x,k)=>Object.prototype.hasOwnProperty.call(m,k)?m[k]:x);
+
+/* ───────── Dokumente speichern (Tabelle buch_dokumente, sonst nur auf diesem Gerät) ───────── */
+const SQL='create table buch_dokumente (\n  id bigint generated always as identity primary key,\n  user_id uuid not null,\n  typ text not null,\n  nr text,\n  bestellung_id bigint,\n  datum date not null default current_date,\n  daten jsonb not null default \'{}\'::jsonb,\n  created_at timestamptz not null default now()\n);\nalter table buch_dokumente enable row level security;\ncreate policy "buch dokumente eigener user"\n  on buch_dokumente for all\n  using (auth.uid() = user_id)\n  with check (auth.uid() = user_id);';
+const mapDoc=r=>({id:r.id,typ:r.typ,nr:r.nr||'',bid:r.bestellung_id,datum:String(r.datum||today()).slice(0,10),daten:r.daten||{}});
+const LKEY=()=>'nf_docs_'+currentUserId, TKEY=()=>'nf_tpl_'+currentUserId;
+const docsLocal=()=>{ try{ return JSON.parse(localStorage.getItem(LKEY())||'[]'); }catch(e){ return []; } };
+async function docsEnsure(){
+  if(!currentUserId||docsUid===currentUserId) return;
+  const uid=currentUserId; docsUid=uid; docsMissing=false;
+  let list=[];
+  try{ const {data,error}=await sb.from('buch_dokumente').select('*').eq('user_id',uid).order('id',{ascending:false}); if(error) docsMissing=true; else list=(data||[]).map(mapDoc); }catch(e){ docsMissing=true; }
+  if(docsUid!==uid) return;
+  DOCS=list.concat(docsLocal());
+  try{ TPL=JSON.parse(localStorage.getItem(TKEY())||'{}')||{}; }catch(e){ TPL={}; }
+  DOCS.filter(d=>d.typ==='vorlage').forEach(d=>{ TPL[d.nr]=d.daten; });
+  try{ renderDashboard(); }catch(e){}
+  if(box&&box.classList.contains('open')) render();
+}
+async function docSave(rec){
+  if(!docsMissing){
+    try{
+      const {data,error}=await sb.from('buch_dokumente').insert({user_id:currentUserId,typ:rec.typ,nr:rec.nr||null,bestellung_id:rec.bid||null,datum:rec.datum,daten:rec.daten}).select().single();
+      if(!error&&data){ DOCS.unshift(mapDoc(data)); return true; }
+      docsMissing=true;
+    }catch(e){ docsMissing=true; }
+  }
+  const l=docsLocal(), r=Object.assign({id:'l'+Date.now()},rec); l.unshift(r);
+  try{ localStorage.setItem(LKEY(),JSON.stringify(l)); }catch(e){ warn('Dokument konnte nicht gespeichert werden (Speicher voll). Das PDF wird trotzdem erstellt.'); }
+  DOCS.unshift(r); return false;
+}
+async function tplSet(k,v){
+  TPL[k]=v; try{ localStorage.setItem(TKEY(),JSON.stringify(TPL)); }catch(e){}
+  if(docsMissing) return;
+  try{
+    const ex=DOCS.find(d=>d.typ==='vorlage'&&d.nr===k&&typeof d.id==='number');
+    if(ex){ const {error}=await sb.from('buch_dokumente').update({daten:v}).eq('id',ex.id); if(!error) ex.daten=v; }
+    else { const {data,error}=await sb.from('buch_dokumente').insert({user_id:currentUserId,typ:'vorlage',nr:k,datum:today(),daten:v}).select().single(); if(!error&&data) DOCS.unshift(mapDoc(data)); }
+  }catch(e){}
+}
+const hint=()=>docsMissing?`<div class="card" style="padding:14px 16px;margin-bottom:14px"><b>Mahnungen, Gutschriften und Vorlagen liegen nur auf diesem Gerät.</b><div class="ps" style="margin:4px 0 8px">Damit sie auf allen Geräten verfügbar sind, einmalig in Supabase (SQL-Editor) ausführen:</div><pre class="ac-sql">${E(SQL)}</pre></div>`:'';
+
+/* ───────── Gutschriften & offene Beträge ───────── */
+function gsList(){
+  const l=DOCS.filter(d=>d.typ==='gutschrift').map(d=>({nr:d.nr,date:d.datum,bid:d.bid,betrag:Number(d.daten.betrag||0),storno:!!(cn()[d.bid]&&cn()[d.bid].nr===d.nr),doc:d}));
+  Object.entries(cn()).forEach(([bid,c])=>{ if(l.some(x=>x.nr===c.nr)) return; const b=byId(bid); l.push({nr:c.nr,date:c.date,bid,betrag:b?b.total:0,storno:true,doc:null}); });
+  return l.sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.nr).localeCompare(String(a.nr)));
+}
+const credited=b=>r2(gsList().filter(x=>String(x.bid)===String(b.id)).reduce((s,x)=>s+x.betrag,0));
+const openAmt=b=>Math.max(0,r2(restAmount(b)-credited(b)));
+const overdue=b=>!b.paid&&INVN.map[b.id]&&!cn()[b.id]&&openAmt(b)>0&&new Date(dueOf(b))<new Date(today());
+const archiv=()=>sales().filter(b=>INVN.map[b.id]).sort((a,b)=>INVN.map[b.id]<INVN.map[a.id]?-1:1);
+
+/* ───────── PDF: Mahnung ───────── */
+function mahnBuild(b,o){
+  const {jsPDF}=window.jspdf, d=new jsPDF({unit:'mm',format:'a4'}), s=invSender(), rec=invRecipient(b,kOf(b)), acc=hex2rgb(INV.farbe);
+  const L=22,R=190,H=297, ink=[24,26,31], grey=[116,121,130], light=[228,230,234], tint=acc.map(v=>Math.round(v+(255-v)*0.92));
+  const t=(st,sz,c,x,y,txt,opt)=>{ d.setFont('helvetica',st); d.setFontSize(sz); d.setTextColor(...c); d.text(String(txt),x,y,opt); };
+  const side=()=>{ d.setFillColor(...acc); d.rect(0,0,6,H,'F'); };
+  let y; const bottom=H-34;
+  const need=h=>{ if(y+h>bottom){ d.addPage(); side(); y=28; } };
+  side();
+  t('bold',15,ink,L,22,s.name.slice(0,40)); t('normal',8.5,grey,L,27,[s.strasse,s.ortLine].filter(Boolean).join(' · '));
+  t('normal',7,grey,L,50,[s.name,s.strasse,s.ortLine].filter(Boolean).join('  ·  ').slice(0,90));
+  d.setDrawColor(...light); d.setLineWidth(0.2); d.line(L,51.4,L+82,51.4);
+  t('bold',11,ink,L,58,rec.name.slice(0,40)); rec.lines.slice(0,4).forEach((x,i)=>t('normal',10,ink,L,63.5+i*5,x));
+  t('normal',9,grey,R,58,invDate(o.date),{align:'right'});
+  t('bold',17,ink,L,98,String(o.betreff||'Zahlungserinnerung').slice(0,60));
+  y=108; d.setFont('helvetica','normal'); d.setFontSize(10);
+  String(o.body||'').split('\n').forEach(par=>{
+    if(!par.trim()){ y+=3; return; }
+    d.setFont('helvetica','normal'); d.setFontSize(10);
+    d.splitTextToSize(par,R-L).forEach(ln=>{ need(5); t('normal',10,ink,L,y,ln); y+=5; });
+  });
+  y+=4; need(48);
+  const rows=[['Rechnung',INVN.map[b.id]+' vom '+invDate(b.date)],['Fällig seit',invDate(dueOf(b))],['Offener Betrag',pdfMoney(o.betrag)]];
+  if(o.gebuehr>0) rows.push(['Mahnspesen',pdfMoney(o.gebuehr)]);
+  rows.push(['Zu zahlen bis '+invDate(o.frist),pdfMoney(r2(o.betrag+(o.gebuehr||0)))]);
+  d.setFillColor(...tint); d.roundedRect(L,y,R-L,rows.length*7+6,3,3,'F');
+  rows.forEach((r,i)=>{ const last=i===rows.length-1; t(last?'bold':'normal',10,last?ink:grey,L+5,y+9+i*7,r[0]); t('bold',10,ink,R-5,y+9+i*7,r[1],{align:'right'}); });
+  y+=rows.length*7+14;
+  if(INV.iban){
+    need(26); t('bold',9.5,ink,L,y,'Zahlungsinformation');
+    const zl=[INV.bank,'IBAN '+ibanFmt(INV.iban)+(INV.bic?'    BIC '+INV.bic:''),'Verwendungszweck: '+INVN.map[b.id]].filter(Boolean);
+    zl.forEach((x,i)=>t('normal',9.5,ink,L,y+6+i*5,x)); y+=6+zl.length*5;
+  }
+  const pages=d.internal.getNumberOfPages();
+  for(let i=1;i<=pages;i++){
+    d.setPage(i); d.setDrawColor(...light); d.setLineWidth(0.3); d.line(L,H-26,R,H-26); d.setDrawColor(...acc); d.setLineWidth(0.9); d.line(L,H-26,L+24,H-26);
+    d.setFont('helvetica','normal'); d.setFontSize(7.5); d.setTextColor(...grey);
+    const c1=[s.name,s.strasse,s.ortLine].filter(Boolean), c2=[s.telefon?'Tel. '+s.telefon:'',s.email,s.web].filter(Boolean), c3=[s.uid?'UID '+s.uid:'',s.bank,s.iban?'IBAN '+ibanFmt(s.iban):'',s.bic?'BIC '+s.bic:''].filter(Boolean);
+    [[c1,L],[c2,L+56],[c3,L+108]].forEach(([c,x])=>c.forEach((tt,j)=>d.text(String(tt),x,H-21+j*3.6)));
+    d.text('Seite '+i+' von '+pages,R,H-5,{align:'right'});
+  }
+  return d;
+}
+/* ───────── PDF: Gutschrift (frei geschrieben) ───────── */
+function gsBuild(b,nr,date,daten){
+  const cl=Object.assign({},b,{items:daten.items.map(i=>({prod:i.t,stueck:-i.q,preis:i.p})),total:-daten.betrag,subtotal:-daten.betrag,paid:true,vorauszahlung:0,discountType:null});
+  const saved=INV; INV=Object.assign({},INV,{intro:daten.text||''});
+  try{ return buildInvoicePdf(cl,kOf(b),{nr,date}); } finally{ INV=saved; }
+}
+function legacyCnPdf(b){
+  const c=cn()[b.id];
+  const cl=Object.assign({},b,{items:b.items.map(i=>Object.assign({},i,{stueck:-i.stueck})),total:-b.total,subtotal:-(b.subtotal||b.total),paid:true,vorauszahlung:0,discountType:null});
+  buildInvoicePdf(cl,kOf(b),{nr:c.nr,date:c.date}).save(c.nr+'.pdf');
+}
+
+/* ───────── CSV ───────── */
+function csv(){
+  const rows=[['Rechnungsnr','Datum','Kunde','Brutto','Zahlart','Status','Gutschrift(en)']];
+  archiv().forEach(b=>{ const g=gsList().filter(x=>String(x.bid)===String(b.id)); const p=payOf(b);
+    rows.push([INVN.map[b.id],b.date,cust(b),Number(b.total).toFixed(2).replace('.',','),p==='bar'?'Bar':p?'Überweisung':'',cn()[b.id]?'storniert':b.paid?'bezahlt':'offen',g.map(x=>x.nr+' ('+Number(x.betrag).toFixed(2).replace('.',',')+')').join(' | ')]); });
+  const blob=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n')],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='rechnungen-'+today()+'.csv'; a.click();
+}
+
+/* ───────── Ansichten ───────── */
+const st=b=>cn()[b.id]?'<span class="ac-b x">Storniert</span>':b.paid?'<span class="ac-b ok">Bezahlt</span>':overdue(b)?'<span class="ac-b late">Überfällig</span>':'<span class="ac-b">Offen</span>';
+function vArchiv(){
+  const l=archiv(); if(!l.length) return hint()+'<p class="ac-e">Noch keine Rechnungen erstellt. Sie erscheinen hier, sobald du eine Rechnung herunterlädst.</p>';
+  return hint()+'<div class="ac-bar"><button class="btn btn-ghost" onclick="acctCsv()">CSV-Export</button></div><div class="ac-t">'+l.map(b=>{ const p=payOf(b), id=JSON.stringify(b.id);
+    return `<div class="ac-r"><span><b>${E(INVN.map[b.id])}</b><br><small style="color:var(--ink-faint)">${p==='bar'?'💶 Bar':p?'🏦 Überweisung':'Zahlart offen'}</small></span><span>${E(invDate(b.date))}</span><span class="g">${E(cust(b))}</span><span class="m">${E(pdfMoney(b.total))}</span>${st(b)}<span class="a"><button class="btn btn-ghost" onclick="acctInv(${id})">Rechnung</button><button class="btn btn-ghost" title="Zahlart ändern" onclick="acctPay(${id})">${p==='bar'?'💶':'🏦'}</button><button class="btn btn-ghost" onclick="acctShare(${id})">Senden</button>${!b.paid&&!cn()[b.id]?`<button class="btn btn-ghost" onclick="acctMahn(${id})">Mahnung</button>`:''}${cn()[b.id]?`<button class="btn btn-ghost" onclick="acctCn(${id})">Gutschrift</button>`:`<button class="btn btn-ghost" onclick="acctStorno(${id})">Storno</button>`}</span></div>`; }).join('')+'</div>';
+}
+function vMahn(){
+  const l=sales().filter(overdue), hist=DOCS.filter(d=>d.typ==='mahnung');
+  let h=hint();
+  h+=l.length?'<div class="ac-t">'+l.map(b=>{ const n=mh()[b.id]||0, id=JSON.stringify(b.id);
+    return `<div class="ac-r"><b>${E(INVN.map[b.id])}</b><span>fällig ${E(invDate(dueOf(b)))}</span><span class="g">${E(cust(b))}</span><span class="m">${E(pdfMoney(openAmt(b)))}</span><span class="ac-b late">${n?E(MN[n-1])+' gesendet':'Überfällig'}</span><span class="a"><button class="btn btn-primary" onclick="acctMahn(${id})">${E(MN[Math.min(n,2)])} schreiben</button></span></div>`; }).join('')+'</div>':'<p class="ac-e">Keine überfälligen Rechnungen. 🎉</p>';
+  if(hist.length) h+='<h4 style="margin:26px 0 8px">Gesendete Mahnungen</h4><div class="ac-t">'+hist.map(d=>{ const b=byId(d.bid);
+    return `<div class="ac-r"><b>${E(MN[(d.daten.lvl||1)-1]||'Mahnung')}</b><span>${E(invDate(d.datum))}</span><span class="g">${E(d.daten.kunde||'')} · ${E(b?INVN.map[b.id]||'':'')}</span><span class="m">${E(pdfMoney(r2((d.daten.betrag||0)+(d.daten.gebuehr||0))))}</span><span></span><span class="a"><button class="btn btn-ghost" onclick="acctMahnPdf(${JSON.stringify(d.id)})">PDF</button></span></div>`; }).join('')+'</div>';
+  return h;
+}
+function vGs(){
+  const l=gsList();
+  return hint()+'<div class="ac-bar"><button class="btn btn-primary" onclick="acctGsNew()">＋ Gutschrift schreiben</button></div>'+(l.length?'<div class="ac-t">'+l.map(x=>{ const b=byId(x.bid);
+    return `<div class="ac-r"><b>${E(x.nr)}</b><span>${E(invDate(x.date))}</span><span class="g">${E(b?cust(b):'')} · zu ${E(INVN.map[x.bid]||'')}</span><span class="m">-${E(pdfMoney(x.betrag))}</span>${x.storno?'<span class="ac-b x">Storno</span>':'<span class="ac-b">Teilgutschrift</span>'}<span class="a"><button class="btn btn-ghost" onclick="acctGsPdf(${JSON.stringify(x.nr)})">PDF</button></span></div>`; }).join('')+'</div>':'<p class="ac-e">Noch keine Gutschriften. Mit „Gutschrift schreiben“ erstellst du eine zu einer vorhandenen Rechnung — ganz oder nur teilweise.</p>');
+}
+function vUmsatz(){
+  const paid=sales().filter(b=>b.paid&&!cn()[b.id]), m={}, c={}, p={}, pay={bar:0,ue:0,na:0};
+  const ym=today().slice(0,7), yy=today().slice(0,4);
+  paid.forEach(b=>{ const k=String(b.paidAt||b.date).slice(0,7); m[k]=(m[k]||0)+b.total; c[cust(b)]=(c[cust(b)]||0)+b.total; if(k.slice(0,4)===yy) pay[pk(b)]+=b.total; b.items.forEach(i=>{ const n=PROD_MAP[i.prod]?prodLabel(i):i.prod; p[n]=(p[n]||0)+i.stueck; }); });
+  let gsYear=0;
+  gsList().forEach(x=>{ if(String(x.date).slice(0,4)===yy) gsYear+=x.betrag; const b=byId(x.bid); if(!x.storno&&b&&b.paid){ const k=String(x.date).slice(0,7); m[k]=(m[k]||0)-x.betrag; } });
+  const keys=[]; for(let i=11;i>=0;i--){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-i); keys.push(d.toISOString().slice(0,7)); }
+  const mx=Math.max(1,...keys.map(k=>Math.max(0,m[k]||0)));
+  const bars=keys.map((k,i)=>{ const v=m[k]||0, h=Math.max(v>0?6:0,Math.round(Math.max(v,0)/mx*120)); return `<g><rect x="${i*80+16}" y="${150-h}" width="48" height="${h}" rx="9" fill="var(--sage)" opacity="${k===ym?1:.55}"><title>${k}: ${pdfMoney(v)}</title></rect>${v?`<text x="${i*80+40}" y="${142-h}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-soft)">${Math.round(v)} €</text>`:''}<text x="${i*80+40}" y="176" text-anchor="middle" font-size="12" fill="var(--ink-faint)">${k.slice(5)}/${k.slice(2,4)}</text></g>`; }).join('')+'<line x1="8" x2="952" y1="151" y2="151" stroke="var(--line2)"/>';
+  const sum=Object.keys(m).filter(k=>k.startsWith(yy)).reduce((s,k)=>s+m[k],0), open=sales().filter(b=>!b.paid&&INVN.map[b.id]&&!cn()[b.id]).reduce((s,b)=>s+openAmt(b),0);
+  const top=(o,f)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,v])=>`<div class="ac-top"><span>${E(n)}</span><b>${f(v)}</b></div>`).join('')||'<p class="ac-e">Noch keine Daten.</p>';
+  return `<div class="ac-bar" style="gap:8px"><button class="btn btn-ghost" onclick="acctReport(1)">Monatsbericht Vormonat</button><button class="btn btn-primary" onclick="acctReport(0)">Monatsbericht dieser Monat</button></div>
+  <div class="ac-k"><div><small>Umsatz ${yy}</small><b>${pdfMoney(sum)}</b></div><div><small>Dieser Monat</small><b>${pdfMoney(m[ym]||0)}</b></div><div><small>Offen</small><b>${pdfMoney(open)}</b></div></div>
+  <div class="ac-k k4"><div><small>💶 Bar ${yy}</small><b>${pdfMoney(pay.bar)}</b></div><div><small>🏦 Überweisung ${yy}</small><b>${pdfMoney(pay.ue)}</b></div><div><small>Ohne Zahlart</small><b>${pdfMoney(pay.na)}</b></div><div><small>Gutschriften ${yy}</small><b>-${pdfMoney(gsYear)}</b></div></div>
+  <svg viewBox="0 0 960 190" style="width:100%;height:auto;margin:18px 0 24px">${bars}</svg>
+  <div class="ac-two"><div><h4>Top Kunden</h4>${top(c,pdfMoney)}</div><div><h4>Top Produkte (Stück)</h4>${top(p,v=>v)}</div></div>`;
+}
+function render(){
+  if(!box) return;
+  const T=[['archiv','Rechnungsarchiv'],['mahn','Mahnwesen'],['gs','Gutschriften'],['umsatz','Umsatz']];
+  box.querySelector('.ac-body').innerHTML=`<div class="ac-tabs">${T.map(([k,n])=>`<button class="${k===tab?'on':''}" onclick="acctTab('${k}')">${n}</button>`).join('')}</div>`+(tab==='archiv'?vArchiv():tab==='mahn'?vMahn():tab==='gs'?vGs():vUmsatz());
+}
+
+/* ───────── Editor-Hilfen ───────── */
+function openEd(id,html){
+  const o=document.createElement('div'); o.className='ed-bg'; o.id=id; o.innerHTML='<div class="ed-box" role="dialog" aria-modal="true">'+html+'</div>';
+  const esc=e=>{ if(e.key==='Escape'){ e.stopPropagation(); o.close(); } };
+  o.close=()=>{ document.removeEventListener('keydown',esc,true); o.remove(); };
+  document.addEventListener('keydown',esc,true); document.body.appendChild(o);
+  return o;
+}
+
+/* ───────── Mahnung schreiben ───────── */
+function mahnEditor(b,lvl){
+  if(document.getElementById('mgd')) return;
+  const open=openAmt(b);
+  const o=openEd('mgd',`<h3>Mahnung schreiben</h3><p class="ps">${E(INVN.map[b.id])} · ${E(cust(b))} · offen ${E(pdfMoney(open))}</p>
+  <div class="mr2"><div><label class="fl" for="mg-l">Stufe</label><select id="mg-l"><option value="1">Zahlungserinnerung</option><option value="2">1. Mahnung</option><option value="3">Letzte Mahnung</option></select></div><div><label class="fl" for="mg-b">Betreff</label><input id="mg-b" maxlength="60"></div></div>
+  <div class="mr2" style="margin-top:10px"><div><label class="fl" for="mg-d">Zahlungsfrist (Tage)</label><input id="mg-d" type="number" min="0" max="90" inputmode="numeric"></div><div><label class="fl" for="mg-g">Mahnspesen € (nur wenn vereinbart)</label><input id="mg-g" type="number" min="0" step="0.01" inputmode="decimal"></div></div>
+  <label class="fl" for="mg-t" style="margin-top:12px">Text</label><textarea id="mg-t" rows="12"></textarea>
+  <div class="ps" style="margin:6px 0 4px">Platzhalter werden beim Erstellen ersetzt: {kunde} {rechnung} {datum} {faellig} {betrag} {spesen} {gesamt} {frist} {absender}</div>
+  <label class="ed-chk"><input type="checkbox" id="mg-s"> Text, Frist und Spesen als Vorlage für diese Stufe merken</label>
+  <div class="ed-foot"><button type="button" class="btn btn-ghost" data-x>Abbrechen</button><button type="button" class="btn btn-ghost" data-v>Vorschau</button><button type="button" class="btn btn-primary" data-ok>PDF erstellen</button></div>`);
+  const q=s=>o.querySelector(s); let dirty=false, cur=String(lvl);
+  const load=l=>{ const t=tpl('m'+l); q('#mg-b').value=t.betreff; q('#mg-d').value=t.tage; q('#mg-g').value=t.gebuehr||''; q('#mg-t').value=t.text; dirty=false; };
+  q('#mg-l').value=cur; load(cur);
+  q('#mg-t').addEventListener('input',()=>{ dirty=true; });
+  q('#mg-l').onchange=()=>{ if(dirty&&!confirm('Den Text durch die Vorlage dieser Stufe ersetzen?')){ q('#mg-l').value=cur; return; } cur=q('#mg-l').value; load(cur); };
+  const collect=()=>{
+    const l=+q('#mg-l').value, tage=Math.min(Math.max(parseInt(q('#mg-d').value,10)||0,0),90), geb=Math.max(0,r2(parseFloat(String(q('#mg-g').value).replace(',','.'))||0));
+    const fr=invAddDays(today(),tage), m={kunde:cust(b),rechnung:INVN.map[b.id],datum:invDate(b.date),faellig:invDate(dueOf(b)),betrag:pdfMoney(open),spesen:geb>0?pdfMoney(geb):'',gesamt:pdfMoney(r2(open+geb)),frist:invDate(fr),absender:invSender().name};
+    const raw={betreff:q('#mg-b').value.trim(),text:q('#mg-t').value,tage,gebuehr:geb};
+    return {l,raw,o:{lvl:l,betreff:fill(raw.betreff,m),body:fill(raw.text,m),date:today(),frist:fr.toISOString().slice(0,10),betrag:open,gebuehr:geb,kunde:cust(b)}};
+  };
+  q('[data-x]').onclick=()=>o.close();
+  q('[data-v]').onclick=()=>{ const c=collect(); if(!c.raw.text.trim()){ warn('Bitte einen Text eingeben.'); return; } const u=mahnBuild(b,c.o).output('bloburl'); if(!window.open(u,'_blank')) warn('Die Vorschau wurde blockiert. Bitte Pop-ups erlauben.'); };
+  q('[data-ok]').onclick=async()=>{
+    const c=collect(); if(!c.raw.text.trim()){ warn('Bitte einen Text eingeben.'); return; }
+    mahnBuild(b,c.o).save((MN[c.l-1]||'Mahnung').replace(/\W+/g,'-').toLowerCase()+'-'+INVN.map[b.id]+'.pdf');
+    mh()[b.id]=c.l; save();
+    await docSave({typ:'mahnung',nr:'',bid:b.id,datum:today(),daten:{lvl:c.l,betreff:c.o.betreff,body:c.o.body,frist:c.o.frist,betrag:c.o.betrag,gebuehr:c.o.gebuehr,kunde:c.o.kunde}});
+    if(q('#mg-s').checked) tplSet('m'+c.l,c.raw);
+    o.close(); render(); try{ renderDashboard(); }catch(e){} showToast('Mahnung erstellt. ✓');
+  };
+}
+
+/* ───────── Gutschrift schreiben ───────── */
+function gsEditor(b0,storno){
+  if(document.getElementById('gsd')) return;
+  const list=archiv().filter(b=>!cn()[b.id]);
+  if(!list.length){ warn('Es gibt noch keine Rechnung, zu der eine Gutschrift möglich ist.'); return; }
+  let cur=(b0&&list.find(b=>b.id===b0.id))||list[0], rows=[], dirty=false;
+  const o=openEd('gsd',`<h3>Gutschrift schreiben</h3>
+  <label class="fl" for="gs-b" style="margin-top:8px">Zu Rechnung</label>
+  <select id="gs-b">${list.map(b=>`<option value="${E(b.id)}">${E(INVN.map[b.id])} · ${E(cust(b))} · ${E(pdfMoney(b.total))}</option>`).join('')}</select>
+  <div class="ps" id="gs-info" style="margin:6px 0 12px"></div>
+  <div class="gs-h"><span>Bezeichnung</span><span>Menge</span><span>Preis €</span><span></span></div>
+  <div id="gs-rows"></div>
+  <button type="button" class="add-item-btn" id="gs-add">＋ Position hinzufügen</button>
+  <div class="gs-sum"><span>Gutschriftsbetrag</span><b id="gs-sum">0,00 €</b></div>
+  <label class="fl" for="gs-t">Text (Grund der Gutschrift)</label><textarea id="gs-t" rows="4"></textarea>
+  <div class="ps" style="margin:6px 0 4px">Platzhalter: {kunde} {rechnung} {datum} {betrag}</div>
+  <label class="ed-chk"><input type="checkbox" id="gs-st"> Rechnung damit als storniert markieren</label>
+  <label class="ed-chk"><input type="checkbox" id="gs-s"> Text als Vorlage merken</label>
+  <div class="ed-foot"><button type="button" class="btn btn-ghost" data-x>Abbrechen</button><button type="button" class="btn btn-ghost" data-v>Vorschau</button><button type="button" class="btn btn-primary" data-ok>Gutschrift erstellen</button></div>`);
+  const q=s=>o.querySelector(s);
+  const sum=()=>{ const t=r2(rows.reduce((s,r)=>s+(r.q||0)*(r.p||0),0)); q('#gs-sum').textContent=pdfMoney(t); return t; };
+  const info=()=>{ const cr=credited(cur); q('#gs-info').textContent='Rechnungsbetrag '+pdfMoney(cur.total)+' · bereits gutgeschrieben '+pdfMoney(cr)+' · noch möglich '+pdfMoney(Math.max(0,r2(cur.total-cr))); };
+  const draw=()=>{ q('#gs-rows').innerHTML=rows.map((r,i)=>`<div class="gs-r" data-i="${i}"><input class="t" placeholder="Bezeichnung" maxlength="90" value="${E(r.t)}"><input class="q" type="number" min="0" step="1" value="${r.q}"><input class="p" type="number" step="0.01" value="${r.p}"><button type="button" class="ic-btn x" aria-label="Position entfernen" title="Entfernen">✕</button></div>`).join(''); sum(); };
+  const loadRows=()=>{ rows=cur.items.map(i=>({t:PROD_MAP[i.prod]?prodLabel(i):String(i.prod),q:Number(i.stueck)||1,p:i.preis!=null?Number(i.preis):(S.preise[i.prod]||0)})); const disc=r2((cur.subtotal||cur.total)-cur.total); if(disc>0.004) rows.push({t:'Rabatt',q:1,p:-disc}); dirty=false; draw(); info(); };
+  q('#gs-b').value=String(cur.id); q('#gs-st').checked=!!storno; q('#gs-t').value=tpl('g').text; loadRows();
+  q('#gs-rows').addEventListener('input',e=>{ const row=e.target.closest('.gs-r'); if(!row) return; const r=rows[+row.dataset.i]; dirty=true;
+    if(e.target.classList.contains('t')) r.t=e.target.value; else if(e.target.classList.contains('q')) r.q=parseFloat(e.target.value)||0; else r.p=parseFloat(e.target.value)||0; sum(); });
+  q('#gs-rows').addEventListener('click',e=>{ const x=e.target.closest('.x'); if(!x) return; rows.splice(+x.closest('.gs-r').dataset.i,1); dirty=true; draw(); });
+  q('#gs-add').onclick=()=>{ rows.push({t:'',q:1,p:0}); dirty=true; draw(); const l=q('#gs-rows').querySelector('.gs-r:last-child .t'); if(l) l.focus(); };
+  q('#gs-b').onchange=()=>{ const nb=list.find(b=>String(b.id)===q('#gs-b').value); if(!nb) return; if(dirty&&!confirm('Die Positionen durch die der gewählten Rechnung ersetzen?')){ q('#gs-b').value=String(cur.id); return; } cur=nb; loadRows(); };
+  const collect=()=>{
+    const items=rows.filter(r=>String(r.t).trim()&&r.q>0).map(r=>({t:String(r.t).trim().slice(0,90),q:r.q,p:r2(r.p)}));
+    if(!items.length){ warn('Bitte mindestens eine Position mit Bezeichnung und Menge eintragen.'); return null; }
+    const tot=r2(items.reduce((s,r)=>s+r.q*r.p,0));
+    if(tot<=0){ warn('Der Gutschriftsbetrag muss größer als 0 sein.'); return null; }
+    const left=r2(cur.total-credited(cur));
+    if(tot>left+0.005){ warn('Die Gutschrift übersteigt den Rechnungsbetrag. Noch möglich: '+pdfMoney(Math.max(0,left))+'.'); return null; }
+    const text=fill(q('#gs-t').value.trim(),{rechnung:INVN.map[cur.id],datum:invDate(cur.date),kunde:cust(cur),betrag:pdfMoney(tot)});
+    return {items,tot,text};
+  };
+  q('[data-x]').onclick=()=>o.close();
+  q('[data-v]').onclick=()=>{ const c=collect(); if(!c) return; const nr='GS-'+today().slice(0,4)+'-VORSCHAU'; const u=gsBuild(cur,nr,today(),{items:c.items,text:c.text,betrag:c.tot}).output('bloburl'); if(!window.open(u,'_blank')) warn('Die Vorschau wurde blockiert. Bitte Pop-ups erlauben.'); };
+  q('[data-ok]').onclick=async()=>{
+    const c=collect(); if(!c) return;
+    const y=today().slice(0,4), n=(INVN.n['G'+y]||0)+1, nr='GS-'+y+'-'+String(n).padStart(5,'0'), stor=q('#gs-st').checked;
+    const daten={items:c.items,text:c.text,betrag:c.tot,storno:stor,kunde:cust(cur)};
+    INVN.n['G'+y]=n; if(stor) cn()[cur.id]={nr,date:today()}; save();
+    await docSave({typ:'gutschrift',nr,bid:cur.id,datum:today(),daten});
+    if(q('#gs-s').checked) tplSet('g',{text:q('#gs-t').value});
+    gsBuild(cur,nr,today(),daten).save(nr+'.pdf');
+    o.close(); tab='gs'; render(); try{ renderDashboard(); }catch(e){} showToast('Gutschrift '+nr+' erstellt. ✓');
+  };
+}
+
+/* ───────── Öffentliche Funktionen (überschreiben die alten) ───────── */
+window.acctTab=k=>{ tab=k; render(); };
+window.acctCsv=csv;
+window.acctInv=id=>{ const b=byId(id); if(b) printInvoice(b.id); };
+window.acctShare=async id=>{ const b=byId(id); if(!b) return; if(!(INVN.pay||{})[b.id]){ askPay(b,()=>acctShare(id)); return; } const nr=INVN.map[b.id], doc=buildInvoicePdf(b,kOf(b)), file=new File([doc.output('blob')],nr+'.pdf',{type:'application/pdf'});
+  try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'Rechnung '+nr,text:'Rechnung '+nr+' von '+invSender().name}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  doc.save(nr+'.pdf'); location.href='mailto:?subject='+encodeURIComponent('Rechnung '+nr)+'&body='+encodeURIComponent('Hallo,\n\nanbei die Rechnung '+nr+'. Das PDF wurde auf dein Gerät geladen, bitte hänge es an diese E-Mail an.\n\nFreundliche Grüße\n'+invSender().name); };
+window.acctMahn=id=>{ const b=byId(id); if(!b||!INVN.map[b.id]){ warn('Für diese Bestellung gibt es noch keine Rechnung.'); return; } mahnEditor(b,Math.min((mh()[b.id]||0)+1,3)); };
+window.acctMahnPdf=id=>{ const d=DOCS.find(x=>String(x.id)===String(id)), b=d&&byId(d.bid); if(!d||!b){ warn('Die zugehörige Rechnung wurde nicht gefunden.'); return; } mahnBuild(b,Object.assign({},d.daten,{date:d.datum})).save((MN[(d.daten.lvl||1)-1]||'Mahnung').replace(/\W+/g,'-').toLowerCase()+'-'+INVN.map[b.id]+'.pdf'); };
+window.acctGsNew=()=>gsEditor(null,false);
+window.acctStorno=id=>{ const b=byId(id); if(!b||cn()[b.id]) return; gsEditor(b,true); };
+window.acctGsPdf=nr=>{ const x=gsList().find(g=>g.nr===nr); if(!x) return; const b=byId(x.bid); if(!b){ warn('Die zugehörige Rechnung wurde nicht gefunden.'); return; } if(x.doc) gsBuild(b,x.nr,x.date,x.doc.daten).save(x.nr+'.pdf'); else legacyCnPdf(b); };
+window.acctCn=id=>{ const c=cn()[id]; if(c) acctGsPdf(c.nr); };
+window.acctOpen=()=>{
+  if(!box){ box=document.createElement('div'); box.id='acct'; box.innerHTML='<div class="ac-wrap"><div class="ac-head"><div><small>Auswertung</small><h2>Buchhaltung</h2></div><button class="btn btn-ghost" onclick="acctClose()">Schließen ✕</button></div><div class="ac-body"></div></div>'; document.body.appendChild(box); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&box.classList.contains('open')&&!document.querySelector('.ed-bg')) acctClose(); }); }
+  render(); box.classList.add('open'); docsEnsure();
+};
+window.acctClose=()=>box&&box.classList.remove('open');
+window.acctOverdue=()=>{ try{ return sales().filter(overdue); }catch(e){ return []; } };
+window.acctOpenAmt=openAmt;
+
+/* ───────── Monatsbericht (mit Zahlart-Aufteilung und Gutschriften) ───────── */
+window.acctReport=off=>{
+  const d0=new Date(); d0.setDate(1); d0.setMonth(d0.getMonth()-off); const ym=d0.toISOString().slice(0,7);
+  const mname=d0.toLocaleDateString('de-AT',{month:'long',year:'numeric'});
+  const all=sales().filter(b=>!cn()[b.id]), paid=all.filter(b=>b.paid&&String(b.paidAt||b.date).slice(0,7)===ym);
+  let rev=0,gain=0; const c={},p={},pay={bar:0,ue:0,na:0};
+  paid.forEach(b=>{ rev+=b.total; pay[pk(b)]+=b.total; c[cust(b)]=(c[cust(b)]||0)+b.total;
+    (b.items||[]).forEach(i=>{ const vk=i.preis!=null?i.preis:(S.preise[i.prod]||0), ek=i.ek!=null?i.ek:((S.einkauf||{})[i.prod]||0); gain+=(vk-ek)*(i.stueck||0); const n=PROD_MAP[i.prod]?prodLabel(i):i.prod; p[n]=(p[n]||0)+i.stueck; }); });
+  const gl=gsList().filter(x=>String(x.date).slice(0,7)===ym);
+  gl.forEach(x=>{ const b=byId(x.bid); if(!x.storno&&b&&b.paid){ rev-=x.betrag; gain-=x.betrag; } });
+  const issued=sales().filter(b=>INVN.map[b.id]&&String(b.date).slice(0,7)===ym).length;
+  const open=all.filter(b=>!b.paid&&INVN.map[b.id]).reduce((s,b)=>s+openAmt(b),0), late=all.filter(overdue).length;
+  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'a4'}), s=invSender(), acc=hex2rgb(INV.farbe), ink=[24,26,31], grey=[116,121,130], L=22, R=192;
+  const tint=acc.map(v=>Math.round(v+(255-v)*0.92));
+  const t=(st,sz,col,x,y,txt,o)=>{ doc.setFont('helvetica',st); doc.setFontSize(sz); doc.setTextColor(...col); doc.text(String(txt),x,y,o); };
+  doc.setFillColor(...tint); doc.rect(6,0,204,42,'F'); doc.setFillColor(...acc); doc.rect(0,0,6,297,'F');
+  t('bold',10,acc,L,18,s.name.toUpperCase()); t('bold',28,ink,L,30,'Monatsbericht'); t('normal',12,grey,R,30,mname,{align:'right'});
+  const card=(x,y,w,l,v,col)=>{ doc.setFillColor(246,247,249); doc.roundedRect(x,y,w,24,3,3,'F'); t('normal',8.5,grey,x+5,y+8,l); t('bold',15,col||ink,x+5,y+18,v); };
+  const w=(R-L-8)/3;
+  card(L,54,w,'Umsatz (bezahlt, nach Gutschriften)',pdfMoney(rev)); card(L+w+4,54,w,'Gewinn',pdfMoney(gain),[46,139,87]); card(L+2*(w+4),54,w,'Rechnungen erstellt',String(issued));
+  card(L,82,w,'Offene Posten gesamt',pdfMoney(open)); card(L+w+4,82,w,'Überfällig',String(late),late?[185,80,60]:ink); card(L+2*(w+4),82,w,'Gutschriften',String(gl.length));
+  card(L,110,w,'Bar bezahlt',pdfMoney(pay.bar)); card(L+w+4,110,w,'Per Überweisung',pdfMoney(pay.ue)); card(L+2*(w+4),110,w,'Ohne Zahlart',pdfMoney(pay.na));
+  const list=(title,o,f,x,y)=>{ t('bold',11,ink,x,y,title); doc.setDrawColor(...acc); doc.setLineWidth(0.5); doc.line(x,y+2.5,x+78,y+2.5);
+    const e=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,6); if(!e.length) t('normal',9,grey,x,y+10,'Keine Daten in diesem Monat.');
+    e.forEach(([n,v],i)=>{ t('normal',9.5,ink,x,y+10+i*7,n.slice(0,28)); t('bold',9.5,ink,x+78,y+10+i*7,f(v),{align:'right'}); doc.setDrawColor(228,230,234); doc.setLineWidth(0.2); doc.line(x,y+12.5+i*7,x+78,y+12.5+i*7); }); };
+  list('Top-Kunden',c,pdfMoney,L,150); list('Top-Produkte (Stück)',p,v=>v,L+92,150);
+  t('normal',8,grey,L,285,'Erstellt am '+invDate(today())+' · '+s.name);
+  doc.save('monatsbericht-'+ym+'.pdf');
+};
+
+/* ───────── Einbindung ───────── */
+const rf=window.refresh; window.refresh=function(){ const r=rf.apply(this,arguments); try{ if(['user','special'].includes(currentRole())&&currentUserId) docsEnsure(); }catch(e){} return r; };
+function fixBanner(){
+  const el=document.getElementById('ac-due'); if(!el||el.style.display==='none') return;
+  const l=window.acctOverdue(); if(!l.length){ el.style.display='none'; return; }
+  const b=el.querySelector('b'); if(b) b.textContent=l.length+' Rechnung'+(l.length===1?'':'en')+' überfällig · '+pdfMoney(l.reduce((s,x)=>s+openAmt(x),0));
+}
+function hook(){ const rd=window.renderDashboard; window.renderDashboard=function(){ const r=rd.apply(this,arguments); try{ fixBanner(); }catch(e){} return r; }; }
+if(document.readyState==='complete') hook(); else window.addEventListener('load',hook);
+/* Handbuch an die neuen Funktionen anpassen */
+['manual-user-tpl','manual-special-tpl'].forEach(id=>{ const t=document.getElementById(id); if(!t) return; let h=t.innerHTML;
+  h=h.replace('mit drei Reitern:','mit vier Reitern:')
+     .replace('<li><b>Mahnwesen:</b> überfällige Rechnungen. Du erstellst nacheinander Zahlungserinnerung, 1. Mahnung und Letzte Mahnung als PDF.</li>','<li><b>Mahnwesen:</b> überfällige Rechnungen. Du schreibst Zahlungserinnerung, 1. Mahnung und Letzte Mahnung selbst: Text, Frist und Mahnspesen sind frei änderbar, eigene Texte lassen sich als Vorlage merken. Gesendete Mahnungen stehen unten im Verlauf.</li><li><b>Gutschriften:</b> „Gutschrift schreiben“ erstellt eine ganze oder teilweise Gutschrift zu einer Rechnung. Positionen, Beträge und Text bestimmst du selbst. Jede Gutschrift bekommt eine eigene Nummer (GS-2026-00001).</li>')
+     .replace(/<p><b>Storno:<\/b>[\s\S]*?<\/p>/,'<p><b>Storno:</b> „Storno“ im Archiv öffnet die Gutschrift mit allen Positionen der Rechnung. Du kannst sie ändern und markierst die Rechnung damit als „Storniert“. Die Zahlart (Bar oder Überweisung) siehst du im Archiv unter der Rechnungsnummer und im Reiter Umsatz.</p>');
+  t.innerHTML=h; });
+})();
+</script>
 </body>
 </html>
