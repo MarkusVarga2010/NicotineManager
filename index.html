@@ -1880,23 +1880,49 @@ input,select,textarea{background:color-mix(in srgb,var(--paper3) 80%,transparent
 .badge{border:1px solid color-mix(in srgb,currentColor 25%,transparent)}
 .scale-tick.active::before{content:"";position:absolute;left:-10px;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--sage);box-shadow:0 0 12px var(--sage)}
 
-/* ══════════ BUCHHALTUNG ══════════ */
-#acct{position:fixed;inset:0;z-index:9000;display:none;overflow:auto;background:var(--paper)}#acct.open{display:block}
-.ac-wrap{max-width:1000px;margin:0 auto;padding:32px 24px 80px}
-.ac-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:22px}
-.ac-head small{color:var(--ink-faint);font-size:12px}.ac-head h2{font:600 32px 'Space Grotesk',sans-serif;letter-spacing:-.025em;margin:2px 0 0}
-.ac-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}.ac-tabs button{padding:9px 18px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink-soft);font-weight:600;cursor:pointer}
-.ac-tabs button.on{background:color-mix(in srgb,var(--sage) 16%,var(--paper2));border-color:var(--sage);color:var(--ink)}
-.ac-bar{display:flex;justify-content:flex-end;margin-bottom:10px}
+/* ══════════ BUCHHALTUNG (Redesign) ══════════ */
+#acct{position:fixed;inset:0;z-index:9000;display:none;overflow:auto;background:var(--paper);background-image:radial-gradient(800px 420px at 90% -10%,var(--glow),transparent 60%)}#acct.open{display:block}
+.ac-wrap{max-width:1160px;margin:0 auto;padding:30px 24px 90px}
+.ac-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:24px}
+.ac-head small{display:inline-block;padding:3px 11px;border-radius:999px;font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);background:color-mix(in srgb,var(--sage) 14%,transparent)}
+.ac-head h2{font:600 34px 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:8px 0 0}
+.ac-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.ac-card{position:relative;overflow:hidden;padding:18px 20px;border-radius:20px;border:1px solid var(--line);background:var(--paper2);box-shadow:inset 0 1px 0 var(--hair)}
+.ac-card::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--sage),var(--accent2),transparent);opacity:.7}
+.ac-card small{display:block;color:var(--ink-faint);font-size:12px;font-weight:600}
+.ac-card b{display:block;margin:6px 0 4px;font:600 26px 'Space Grotesk',sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.ac-card span{font-size:12.5px;color:var(--ink-soft)}.ac-card.pos span{color:#2e9d6b}.ac-card.neg span{color:#d4572f}
+.ac-card.late{border-color:#d4572f66;background:color-mix(in srgb,#d4572f 8%,var(--paper2))}.ac-card.late b{color:#d4572f}
+.ac-tabs{display:flex;gap:6px;margin-bottom:18px;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--paper2);width:fit-content;max-width:100%;overflow:auto}
+.ac-tabs button{display:flex;align-items:center;gap:8px;padding:9px 18px;border:0;border-radius:999px;background:transparent;color:var(--ink-soft);font-weight:600;cursor:pointer;white-space:nowrap}
+.ac-tabs button.on{background:color-mix(in srgb,var(--sage) 18%,var(--paper3));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sage) 45%,transparent)}
+.ac-tabs i,.ac-chips i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--paper3);color:var(--ink-soft)}.ac-tabs i.late{background:#d4572f;color:#fff}
+.ac-tool{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.ac-sp{flex:1}
+.ac-tool input[type=search]{flex:1 1 220px;max-width:320px;padding:10px 14px;border-radius:12px}
+.ac-chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}.ac-chips button{display:flex;gap:7px;align-items:center;padding:7px 13px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink-soft);font-weight:600;font-size:13px;cursor:pointer}
+.ac-chips button.on{border-color:var(--sage);color:var(--ink);background:color-mix(in srgb,var(--sage) 14%,transparent)}
+.ac-sel{display:flex;gap:8px;align-items:center;color:var(--ink-soft);font-weight:600}.ac-sel select{padding:8px 12px;border-radius:12px}
 .ac-t{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--paper2)}
-.ac-r{display:grid;grid-template-columns:150px 90px 1fr 100px 100px auto;gap:12px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}.ac-r:last-child{border:0}
-.ac-r .m{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.ac-r .g{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ac-r .a{display:flex;gap:6px}.ac-r .btn{padding:7px 12px;font-size:12.5px}
-.ac-b{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line2);color:var(--ink-soft);text-align:center}
-.ac-b.ok{color:#2e8b57;border-color:#2e8b5755}.ac-b.late{color:#d4572f;border-color:#d4572f66}.ac-b.x{color:var(--ink-faint)}
-.ac-e{padding:40px;text-align:center;color:var(--ink-faint)}
-.ac-k{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ac-k div{padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--paper2)}.ac-k small{display:block;color:var(--ink-faint)}.ac-k b{font:600 24px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
-.ac-two{display:grid;grid-template-columns:1fr 1fr;gap:24px}.ac-two h4{margin:0 0 8px}.ac-top{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
-@media(max-width:760px){.ac-r{grid-template-columns:1fr 1fr}.ac-k,.ac-two{grid-template-columns:1fr}}
+.ac-th,.ac-r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.1fr) 268px;gap:14px;align-items:center;padding:14px 20px}
+.ac-th{font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);background:var(--paper3);border-bottom:1px solid var(--line)}
+.ac-r{border-bottom:1px solid var(--line);font-size:14px;transition:background .15s}.ac-r:last-child{border:0}.ac-r:hover{background:color-mix(in srgb,var(--sage) 5%,transparent)}
+.ac-r small,.ac-mc small{display:block;color:var(--ink-faint);font-size:12px;margin-top:2px}
+.m{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.ac-th .m{font-weight:700}
+.ac-r .a{display:flex;gap:6px}.ac-r .btn{padding:7px 12px;font-size:12.5px}.ac-r .btn.ic{padding:7px 10px}
+.ac-b{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--line2);color:var(--ink-soft)}
+.ac-b.bezahlt{color:#2e9d6b;border-color:#2e9d6b55;background:#2e9d6b14}.ac-b.ueberfaellig{color:#d4572f;border-color:#d4572f66;background:#d4572f14}.ac-b.offen{color:#c98a14;border-color:#c98a1455;background:#c98a1414}.ac-b.storno{color:var(--ink-faint)}
+.ac-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:56px 20px;text-align:center}.ac-empty span{font-size:40px}.ac-empty small{color:var(--ink-faint);max-width:360px}
+.ac-lead{margin:0 0 14px;color:var(--ink-soft)}
+.ac-mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ac-mc{padding:20px;border-radius:20px;border:1px solid var(--line);background:var(--paper2);display:flex;flex-direction:column;gap:6px}
+.ac-mc .h{display:flex;justify-content:space-between;gap:8px}.ac-mc .h span{color:var(--ink-faint);font-size:12.5px}
+.ac-mc .v{font:600 28px 'Space Grotesk',sans-serif;letter-spacing:-.03em;color:#d4572f}
+.ac-mc .st{display:flex;align-items:center;gap:6px;margin:8px 0 10px}.ac-mc .st i{width:26px;height:6px;border-radius:6px;background:var(--paper3)}.ac-mc .st i.on{background:#d4572f}.ac-mc .st small{margin:0 0 0 6px}
+.ac-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:6px}.ac-mini div{padding:14px 18px;border-radius:16px;background:var(--paper3)}.ac-mini small{display:block;color:var(--ink-faint);font-size:12px}.ac-mini b{font:600 20px 'Space Grotesk',sans-serif}
+.ac-chart{padding:14px 18px 8px;margin:14px 0 22px;border:1px solid var(--line);border-radius:20px;background:var(--paper2)}.ac-chart small{color:var(--ink-faint);font-size:12px}
+.ac-two{display:grid;grid-template-columns:1fr 1fr;gap:24px}.ac-two h4{margin:0 0 12px}
+.ac-top{margin-bottom:12px}.ac-top div{display:flex;justify-content:space-between;margin-bottom:5px;font-size:14px}.ac-top i{display:block;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--sage),var(--accent2))}.ac-none{color:var(--ink-faint)}
+@media(max-width:860px){.ac-kpis{grid-template-columns:1fr 1fr}.ac-two,.ac-mini{grid-template-columns:1fr}.ac-th{display:none}.ac-r{grid-template-columns:1fr auto;gap:8px}.ac-r .k,.ac-r .a{grid-column:1/-1}.ac-r .m{grid-row:1;grid-column:2}.ac-r .s{grid-column:1/-1}.ac-r .a{flex-wrap:wrap}}
 /* ══════════ FAVORITEN & NOCHMAL BESTELLEN ══════════ */
 .shop-tile{position:relative}
 .fav-btn{position:absolute;top:8px;left:10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);background:color-mix(in srgb,var(--paper2) 85%,transparent);color:var(--ink-soft);font-size:17px;line-height:1;cursor:pointer;transition:transform .18s var(--ease2),color .18s}
@@ -1930,6 +1956,7 @@ td.mono,.mono{white-space:nowrap}
 .pq-row button:hover{transform:translateY(-2px);border-color:var(--sage)}
 .pq-row button.on{border-color:var(--sage);box-shadow:0 0 0 3px color-mix(in srgb,var(--sage) 22%,transparent)}
 .pq-row span{font-size:34px}.pq-row b{font-size:16px}.pq-row small{color:var(--ink-faint);font-size:12px}
+@media(max-width:520px){.ac-tabs{width:100%}.ac-tabs button{padding:9px 12px;flex:1;justify-content:center}.ac-head h2{font-size:28px}}
 </style>
 </head>
 <body>
@@ -3260,8 +3287,8 @@ alter table profiles add column if not exists adresse text;</pre>
 <p>Jede Rechnung bekommt eine <b>eigene Nummer</b>, die hochzählt (zum Beispiel RE-2026-00001). Lädst du dieselbe Rechnung noch einmal, bleibt die Nummer gleich.</p>
 <p><b>Wichtig:</b> Rechnungen gibt es für Kunden und Konten. <b>Besteller</b> bekommen keine Rechnung. Sie können nur bestellen.</p>
 <h2>Buchhaltung</h2>
-<p>Im Menü findest du <b>Buchhaltung</b> mit drei Reitern:</p>
-<ul><li><b>Rechnungsarchiv:</b> alle Rechnungen. Du kannst sie erneut laden, per <b>„Senden“</b> weitergeben (am Handy über das Teilen-Menü) und als CSV für den Steuerberater exportieren.</li><li><b>Mahnwesen:</b> überfällige Rechnungen. Du erstellst nacheinander Zahlungserinnerung, 1. Mahnung und Letzte Mahnung als PDF.</li><li><b>Umsatz:</b> Balkendiagramm der letzten 12 Monate, dazu Top-Kunden und Top-Produkte. Mit <b>„Monatsbericht“</b> erstellst du eine PDF-Seite mit Umsatz, Gewinn, offenen Posten und Top-Listen, für diesen Monat oder den Vormonat.</li></ul>
+<p>Im Menü findest du <b>Buchhaltung</b>. Oben siehst du vier Kennzahlen: Umsatz, offene Posten, überfällige Rechnungen und die Zahl der Rechnungen. Darunter gibt es drei Reiter:</p>
+<ul><li><b>Rechnungen:</b> alle Rechnungen mit Suche (Nummer oder Kunde) und Filter: Alle, Offen, Überfällig, Bezahlt, Storniert. Pro Rechnung kannst du das PDF laden, es senden, die Zahlart ändern oder stornieren. Mit <b>CSV-Export</b> bekommt dein Steuerberater die Liste.</li><li><b>Mahnwesen:</b> überfällige Rechnungen als Karten mit Betrag, Tagen im Verzug und Mahnstufe. Du erstellst nacheinander Zahlungserinnerung, 1. Mahnung und Letzte Mahnung als PDF.</li><li><b>Umsatz:</b> Balkendiagramm für ein Jahr (mit Vergleich zum Vorjahr), Jahresumsatz, Durchschnitt pro Monat, Top-Kunden und Top-Produkte. Mit <b>„Monatsbericht“</b> erstellst du eine PDF-Seite für diesen Monat oder den Vormonat.</li></ul>
 <p><b>Storno:</b> Im Archiv erstellt „Storno“ eine Gutschrift mit eigener Nummer (GS-2026-00001). Die Rechnung steht danach als „Storniert“ da.</p>
 <p>Das Archiv zeigt nur Rechnungen, die nach dem Update erstellt wurden.</p>
 </section>
@@ -3353,8 +3380,8 @@ alter table profiles add column if not exists adresse text;</pre>
 <p>Jede Rechnung bekommt eine <b>eigene Nummer</b>, die hochzählt (zum Beispiel RE-2026-00001). Lädst du dieselbe Rechnung noch einmal, bleibt die Nummer gleich.</p>
 <p><b>Wichtig:</b> Rechnungen gibt es für Kunden und Konten. <b>Besteller</b> bekommen keine Rechnung. Sie können nur bestellen.</p>
 <h2>Buchhaltung</h2>
-<p>Im Menü findest du <b>Buchhaltung</b> mit drei Reitern:</p>
-<ul><li><b>Rechnungsarchiv:</b> alle Rechnungen. Du kannst sie erneut laden, per <b>„Senden“</b> weitergeben (am Handy über das Teilen-Menü) und als CSV für den Steuerberater exportieren.</li><li><b>Mahnwesen:</b> überfällige Rechnungen. Du erstellst nacheinander Zahlungserinnerung, 1. Mahnung und Letzte Mahnung als PDF.</li><li><b>Umsatz:</b> Balkendiagramm der letzten 12 Monate, dazu Top-Kunden und Top-Produkte. Mit <b>„Monatsbericht“</b> erstellst du eine PDF-Seite mit Umsatz, Gewinn, offenen Posten und Top-Listen, für diesen Monat oder den Vormonat.</li></ul>
+<p>Im Menü findest du <b>Buchhaltung</b>. Oben siehst du vier Kennzahlen: Umsatz, offene Posten, überfällige Rechnungen und die Zahl der Rechnungen. Darunter gibt es drei Reiter:</p>
+<ul><li><b>Rechnungen:</b> alle Rechnungen mit Suche (Nummer oder Kunde) und Filter: Alle, Offen, Überfällig, Bezahlt, Storniert. Pro Rechnung kannst du das PDF laden, es senden, die Zahlart ändern oder stornieren. Mit <b>CSV-Export</b> bekommt dein Steuerberater die Liste.</li><li><b>Mahnwesen:</b> überfällige Rechnungen als Karten mit Betrag, Tagen im Verzug und Mahnstufe. Du erstellst nacheinander Zahlungserinnerung, 1. Mahnung und Letzte Mahnung als PDF.</li><li><b>Umsatz:</b> Balkendiagramm für ein Jahr (mit Vergleich zum Vorjahr), Jahresumsatz, Durchschnitt pro Monat, Top-Kunden und Top-Produkte. Mit <b>„Monatsbericht“</b> erstellst du eine PDF-Seite für diesen Monat oder den Vormonat.</li></ul>
 <p><b>Storno:</b> Im Archiv erstellt „Storno“ eine Gutschrift mit eigener Nummer (GS-2026-00001). Die Rechnung steht danach als „Storniert“ da.</p>
 <p>Das Archiv zeigt nur Rechnungen, die nach dem Update erstellt wurden.</p>
 </section>
@@ -9738,7 +9765,7 @@ function mahnPdf(b){
   const lvl=Math.min((mh()[b.id]||0)+1,3), T=['Zahlungserinnerung','1. Mahnung','Letzte Mahnung'][lvl-1];
   const {jsPDF}=window.jspdf, d=new jsPDF({unit:'mm',format:'a4'}), s=invSender(), rec=invRecipient(b,kOf(b)), acc=hex2rgb(INV.farbe), L=22, R=190;
   const t=(st,sz,c,x,y,txt,o)=>{ d.setFont('helvetica',st); d.setFontSize(sz); d.setTextColor(...c); d.text(txt,x,y,o); };
-  d.setFillColor(...acc); d.rect(0,0,6,297,'F');
+  d.setFillColor(...acc.map(v=>Math.round(v+(255-v)*0.92))); d.rect(6,0,204,36,'F'); d.setFillColor(...acc); d.rect(0,0,6,297,'F');
   t('bold',15,[24,26,31],L,22,s.name); t('normal',8.5,[116,121,130],L,27,[s.strasse,s.ortLine].filter(Boolean).join(' · '));
   t('bold',11,[24,26,31],L,52,rec.name); rec.lines.slice(0,4).forEach((x,i)=>t('normal',10,[24,26,31],L,58+i*5,x));
   t('normal',9,[116,121,130],R,52,invDate(today()),{align:'right'});
@@ -9760,31 +9787,66 @@ function csv(){
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`rechnungen-${today()}.csv`; a.click();
 }
 const archiv=()=>sales().filter(b=>INVN.map[b.id]).sort((a,b)=>INVN.map[b.id]<INVN.map[a.id]?-1:1);
-const st=b=>cn()[b.id]?'<span class="ac-b x">Storniert</span>':b.paid?'<span class="ac-b ok">Bezahlt</span>':overdue(b)?'<span class="ac-b late">Überfällig</span>':'<span class="ac-b">Offen</span>';
+let flt='alle', qs='', yr=null;
+const yOf=b=>String(b.date).slice(0,4);
+const cat=b=>cn()[b.id]?'storno':b.paid?'bezahlt':overdue(b)?'ueberfaellig':'offen';
+const daysLate=b=>Math.max(0,Math.floor((new Date(today())-new Date(dueOf(b)))/864e5));
+const CAT={storno:'Storniert',bezahlt:'Bezahlt',ueberfaellig:'Überfällig',offen:'Offen'};
+const MON=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const card=(l,v,sub,cls)=>`<div class="ac-card ${cls||''}"><small>${l}</small><b>${v}</b><span>${sub||''}</span></div>`;
+function kpis(){
+  const y=yr||today().slice(0,4), all=sales().filter(b=>!cn()[b.id]);
+  const rev=all.filter(b=>b.paid&&String(b.paidAt||b.date).slice(0,4)===y).reduce((s,b)=>s+b.total,0);
+  const openL=all.filter(b=>!b.paid&&INVN.map[b.id]), late=openL.filter(overdue);
+  const mrev=k=>all.filter(b=>b.paid&&String(b.paidAt||b.date).slice(0,7)===k).reduce((s,b)=>s+b.total,0);
+  const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-1);
+  const cur=mrev(today().slice(0,7)), prev=mrev(d.toISOString().slice(0,7));
+  return {y,rev,inv:sales().filter(b=>INVN.map[b.id]&&yOf(b)===y).length,open:openL.reduce((s,b)=>s+restAmount(b),0),openN:openL.length,lateSum:late.reduce((s,b)=>s+restAmount(b),0),lateN:late.length,delta:prev?Math.round((cur-prev)/prev*100):null};
+}
+const sub=b=>{ const c=cat(b); return c==='ueberfaellig'?`${plural(daysLate(b),'Tag','Tage')} überfällig`:c==='offen'?`fällig ${invDate(dueOf(b))}`:c==='bezahlt'?(b.paidAt?'am '+invDate(b.paidAt):''):c==='storno'?cn()[b.id].nr:''; };
+function rows(l){
+  if(!l.length) return '<div class="ac-empty"><span>🧾</span><b>Keine Rechnungen gefunden</b><small>Passe Suche oder Filter an. Neue Rechnungen erscheinen hier, sobald du eine herunterlädst.</small></div>';
+  return l.map(b=>{ const id=JSON.stringify(b.id), c=cat(b);
+    return `<div class="ac-r"><div class="n"><b>${E(INVN.map[b.id])}</b><small>${E(invDate(b.date))}</small></div><div class="k"><span>${E(cust(b))}</span><small>${(INVN.pay||{})[b.id]==='bar'?'💶 Bar':'🏦 Überweisung'}</small></div><div class="m">${E(pdfMoney(b.total))}</div><div class="s"><span class="ac-b ${c}">${CAT[c]}</span><small>${E(sub(b))}</small></div><div class="a"><button class="btn btn-ghost" onclick="acctInv(${id})">PDF</button><button class="btn btn-ghost" onclick="acctShare(${id})">Senden</button><button class="btn btn-ghost ic" title="Zahlart ändern" onclick="acctPay(${id})">${(INVN.pay||{})[b.id]==='bar'?'💶':'🏦'}</button>${cn()[b.id]?`<button class="btn btn-ghost" onclick="acctCn(${id})">Gutschrift</button>`:`<button class="btn btn-ghost" onclick="acctStorno(${id})">Storno</button>`}</div></div>`; }).join('');
+}
+const listOf=()=>archiv().filter(b=>(flt==='alle'||cat(b)===flt)&&(!qs||(INVN.map[b.id]+' '+cust(b)).toLowerCase().includes(qs)));
 function vArchiv(){
-  const l=archiv(); if(!l.length) return '<p class="ac-e">Noch keine Rechnungen erstellt. Sie erscheinen hier, sobald du eine Rechnung herunterlädst.</p>';
-  return '<div class="ac-bar"><button class="btn btn-ghost" onclick="acctCsv()">CSV-Export</button></div><div class="ac-t">'+l.map(b=>`<div class="ac-r"><b>${E(INVN.map[b.id])}</b><span>${E(invDate(b.date))}</span><span class="g">${E(cust(b))}</span><span class="m">${E(pdfMoney(b.total))}</span>${st(b)}<span class="a"><button class="btn btn-ghost" onclick="acctInv(${JSON.stringify(b.id)})">Rechnung</button><button class="btn btn-ghost" title="Zahlart ändern" onclick="acctPay(${JSON.stringify(b.id)})">${(INVN.pay||{})[b.id]==='bar'?'💶':'🏦'}</button><button class="btn btn-ghost" onclick="acctShare(${JSON.stringify(b.id)})">Senden</button>${cn()[b.id]?`<button class="btn btn-ghost" onclick="acctCn(${JSON.stringify(b.id)})">Gutschrift</button>`:`<button class="btn btn-ghost" onclick="acctStorno(${JSON.stringify(b.id)})">Storno</button>`}</span></div>`).join('')+'</div>';
+  const all=archiv(), cnt=c=>all.filter(b=>cat(b)===c).length;
+  const chips=[['alle','Alle',all.length],['offen','Offen',cnt('offen')],['ueberfaellig','Überfällig',cnt('ueberfaellig')],['bezahlt','Bezahlt',cnt('bezahlt')],['storno','Storniert',cnt('storno')]];
+  return `<div class="ac-tool"><input id="ac-q" type="search" placeholder="Nummer oder Kunde suchen …" value="${E(qs)}" oninput="acctQ(this.value)"><div class="ac-chips">${chips.map(([k,n,c])=>`<button class="${k===flt?'on':''}" onclick="acctFlt('${k}')">${n}<i>${c}</i></button>`).join('')}</div><button class="btn btn-ghost" onclick="acctCsv()">CSV-Export</button></div>
+  <div class="ac-t"><div class="ac-th"><span>Rechnung</span><span>Kunde</span><span class="m">Betrag</span><span>Status</span><span></span></div><div id="ac-list">${rows(listOf())}</div></div>`;
 }
 function vMahn(){
-  const l=sales().filter(overdue); if(!l.length) return '<p class="ac-e">Keine überfälligen Rechnungen. 🎉</p>';
-  return '<div class="ac-t">'+l.map(b=>{ const n=mh()[b.id]||0; return `<div class="ac-r"><b>${E(INVN.map[b.id])}</b><span>fällig ${E(invDate(dueOf(b)))}</span><span class="g">${E(cust(b))}</span><span class="m">${E(pdfMoney(restAmount(b)))}</span><span class="ac-b late">${n?n+'× gemahnt':'Überfällig'}</span><span class="a"><button class="btn btn-primary" onclick="acctMahn(${JSON.stringify(b.id)})">${['Erinnerung','1. Mahnung','Letzte Mahnung','Letzte Mahnung'][n]}</button></span></div>`; }).join('')+'</div>';
+  const l=sales().filter(overdue).sort((a,b)=>daysLate(b)-daysLate(a));
+  if(!l.length) return '<div class="ac-empty"><span>🎉</span><b>Alles pünktlich bezahlt</b><small>Es gibt keine überfälligen Rechnungen.</small></div>';
+  const sum=l.reduce((s,b)=>s+restAmount(b),0), NX=['Zahlungserinnerung','1. Mahnung','Letzte Mahnung','Letzte Mahnung'];
+  return `<p class="ac-lead"><b>${plural(l.length,'Rechnung','Rechnungen')}</b> überfällig · zusammen <b>${E(pdfMoney(sum))}</b></p><div class="ac-mg">`+l.map(b=>{ const n=mh()[b.id]||0, id=JSON.stringify(b.id);
+    return `<div class="ac-mc"><div class="h"><b>${E(cust(b))}</b><span>${E(INVN.map[b.id])}</span></div><div class="v">${E(pdfMoney(restAmount(b)))}</div><small>${plural(daysLate(b),'Tag','Tage')} überfällig · fällig ${E(invDate(dueOf(b)))}</small><div class="st">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}<small>${n?['Erinnert','1× gemahnt','Letzte Mahnung gesendet'][Math.min(n,3)-1]:'Noch keine Mahnung'}</small></div><button class="btn btn-primary" onclick="acctMahn(${id})">${NX[n]} erstellen</button></div>`; }).join('')+'</div>';
 }
 function vUmsatz(){
-  const paid=sales().filter(b=>b.paid&&!cn()[b.id]), m={}, c={}, p={}; const ym=today().slice(0,7), yy=today().slice(0,4);
-  paid.forEach(b=>{ const k=String(b.paidAt||b.date).slice(0,7); m[k]=(m[k]||0)+b.total; c[cust(b)]=(c[cust(b)]||0)+b.total; b.items.forEach(i=>{ const n=PROD_MAP[i.prod]?prodLabel(i):i.prod; p[n]=(p[n]||0)+i.stueck; }); });
-  const keys=[]; for(let i=11;i>=0;i--){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-i); keys.push(d.toISOString().slice(0,7)); }
-  const mx=Math.max(1,...keys.map(k=>m[k]||0));
-  const bars=keys.map((k,i)=>{ const v=m[k]||0, h=Math.max(v?6:0,Math.round(v/mx*120)); return `<g><rect x="${i*80+16}" y="${150-h}" width="48" height="${h}" rx="9" fill="var(--sage)" opacity="${k===ym?1:.55}"><title>${k}: ${pdfMoney(v)}</title></rect>${v?`<text x="${i*80+40}" y="${142-h}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-soft)">${Math.round(v)} €</text>`:''}<text x="${i*80+40}" y="176" text-anchor="middle" font-size="12" fill="var(--ink-faint)">${k.slice(5)}/${k.slice(2,4)}</text></g>`; }).join('')+'<line x1="8" x2="952" y1="151" y2="151" stroke="var(--line2)"/>';
-  const sum=Object.keys(m).filter(k=>k.startsWith(yy)).reduce((s,k)=>s+m[k],0), open=sales().filter(b=>!b.paid&&INVN.map[b.id]&&!cn()[b.id]).reduce((s,b)=>s+restAmount(b),0);
-  const top=(o,f)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,v])=>`<div class="ac-top"><span>${E(n)}</span><b>${f(v)}</b></div>`).join('')||'<p class="ac-e">Noch keine Daten.</p>';
-  return `<div class="ac-bar" style="gap:8px"><button class="btn btn-ghost" onclick="acctReport(1)">Monatsbericht Vormonat</button><button class="btn btn-primary" onclick="acctReport(0)">Monatsbericht dieser Monat</button></div><div class="ac-k"><div><small>Umsatz ${yy}</small><b>${pdfMoney(sum)}</b></div><div><small>Dieser Monat</small><b>${pdfMoney(m[ym]||0)}</b></div><div><small>Offen</small><b>${pdfMoney(open)}</b></div></div>
-  <svg viewBox="0 0 960 190" style="width:100%;height:auto;margin:14px 0 24px">${bars}</svg>
-  <div class="ac-two"><div><h4>Top Kunden</h4>${top(c,pdfMoney)}</div><div><h4>Top Produkte (Stück)</h4>${top(p,v=>v)}</div></div>`;
+  const y=yr||today().slice(0,4), py=String(+y-1), paid=sales().filter(b=>b.paid&&!cn()[b.id]);
+  const years=[...new Set([today().slice(0,4),...paid.map(b=>String(b.paidAt||b.date).slice(0,4))])].sort().reverse();
+  const mo=yy=>{ const a=Array(12).fill(0); paid.filter(b=>String(b.paidAt||b.date).slice(0,4)===yy).forEach(b=>a[+String(b.paidAt||b.date).slice(5,7)-1]+=b.total); return a; };
+  const cur=mo(y), prv=mo(py), tot=cur.reduce((a,b)=>a+b,0), mx=Math.max(1,...cur,...prv), el=y===today().slice(0,4)?new Date().getMonth()+1:12, best=cur.indexOf(Math.max(...cur));
+  const bars=cur.map((v,i)=>{ const h=Math.round(v/mx*130), g=Math.round(prv[i]/mx*130), x=i*78+18;
+    return `<g><rect x="${x-3}" y="${160-g}" width="48" height="${g}" rx="9" fill="none" stroke="var(--line2)" stroke-dasharray="3 3"/><rect x="${x}" y="${160-h}" width="42" height="${h}" rx="8" fill="var(--sage)" opacity="${y===today().slice(0,4)&&i===new Date().getMonth()?1:.7}"><title>${MON[i]} ${y}: ${pdfMoney(v)}</title></rect>${v?`<text x="${x+21}" y="${153-h}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-soft)">${Math.round(v)} €</text>`:''}<text x="${x+21}" y="182" text-anchor="middle" font-size="12" fill="var(--ink-faint)">${MON[i]}</text></g>`; }).join('');
+  const c={},p={}; paid.filter(b=>String(b.paidAt||b.date).slice(0,4)===y).forEach(b=>{ c[cust(b)]=(c[cust(b)]||0)+b.total; (b.items||[]).forEach(i=>{ const n=PROD_MAP[i.prod]?prodLabel(i):i.prod; p[n]=(p[n]||0)+i.stueck; }); });
+  const top=(o,f)=>{ const e=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5), m=e.length?e[0][1]:1; return e.length?e.map(([n,v])=>`<div class="ac-top"><div><span>${E(n)}</span><b>${E(f(v))}</b></div><i style="width:${Math.max(4,Math.round(v/m*100))}%"></i></div>`).join(''):'<p class="ac-none">Noch keine Daten.</p>'; };
+  return `<div class="ac-tool"><label class="ac-sel">Jahr <select onchange="acctYear(this.value)">${years.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select></label><span class="ac-sp"></span><button class="btn btn-ghost" onclick="acctReport(1)">Monatsbericht Vormonat</button><button class="btn btn-primary" onclick="acctReport(0)">Monatsbericht dieser Monat</button></div>
+  <div class="ac-mini"><div><small>Jahresumsatz ${y}</small><b>${E(pdfMoney(tot))}</b></div><div><small>Ø pro Monat</small><b>${E(pdfMoney(tot/el))}</b></div><div><small>Bester Monat</small><b>${tot?MON[best]:'–'}</b></div></div>
+  <div class="ac-chart"><svg viewBox="0 0 960 196"><line x1="8" x2="952" y1="161" y2="161" stroke="var(--line2)"/>${bars}</svg><small>Gestrichelt: ${py}</small></div>
+  <div class="ac-two"><div><h4>Top-Kunden ${y}</h4>${top(c,pdfMoney)}</div><div><h4>Top-Produkte ${y} (Stück)</h4>${top(p,v=>v)}</div></div>`;
 }
 function render(){
-  const T=[['archiv','Rechnungsarchiv'],['mahn','Mahnwesen'],['umsatz','Umsatz']];
-  box.querySelector('.ac-body').innerHTML=`<div class="ac-tabs">${T.map(([k,n])=>`<button class="${k===tab?'on':''}" onclick="acctTab('${k}')">${n}</button>`).join('')}</div>`+(tab==='archiv'?vArchiv():tab==='mahn'?vMahn():vUmsatz());
+  const k=kpis(), od=window.acctOverdue().length, n=archiv().length;
+  const T=[['archiv','Rechnungen',n,''],['mahn','Mahnwesen',od,od?'late':''],['umsatz','Umsatz',null,'']];
+  box.querySelector('.ac-body').innerHTML=`<div class="ac-kpis">${card('Umsatz '+k.y,pdfMoney(k.rev),k.delta==null?'Bezahlte Rechnungen':`${k.delta>=0?'▲':'▼'} ${Math.abs(k.delta)} % zum Vormonat`,k.delta!=null&&k.delta<0?'neg':'pos')}${card('Offene Posten',pdfMoney(k.open),plural(k.openN,'Rechnung','Rechnungen'))}${card('Überfällig',pdfMoney(k.lateSum),k.lateN?plural(k.lateN,'Rechnung','Rechnungen'):'Alles pünktlich',k.lateN?'late':'')}${card('Rechnungen '+k.y,k.inv,'erstellt')}</div>
+  <div class="ac-tabs">${T.map(([k2,t,c,cl])=>`<button class="${k2===tab?'on':''}" onclick="acctTab('${k2}')">${t}${c!==null?`<i class="${cl}">${c}</i>`:''}</button>`).join('')}</div><div class="ac-view">${tab==='archiv'?vArchiv():tab==='mahn'?vMahn():vUmsatz()}</div>`;
 }
+window.acctFlt=k=>{ flt=k; render(); };
+window.acctQ=v=>{ qs=String(v||'').trim().toLowerCase(); const e=document.getElementById('ac-list'); if(e) e.innerHTML=rows(listOf()); };
+window.acctYear=v=>{ yr=v; render(); };
 const byId=id=>S.bestellungen.find(x=>String(x.id)===String(id));
 window.acctTab=k=>{ tab=k; render(); };
 window.acctCsv=csv;
