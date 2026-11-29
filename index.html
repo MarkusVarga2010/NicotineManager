@@ -1877,17 +1877,8 @@ input,select,textarea{background:color-mix(in srgb,var(--paper3) 80%,transparent
 .stat-cell::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--sage),var(--accent2),transparent);opacity:.7}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(420px 160px at 0 0,color-mix(in srgb,var(--sage) 7%,transparent),transparent 70%)}
 .card{position:relative}
-.btn-primary{background-image:linear-gradient(180deg,rgba(255,255,255,.16),transparent 60%)}
 .badge{border:1px solid color-mix(in srgb,currentColor 25%,transparent)}
 .scale-tick.active::before{content:"";position:absolute;left:-10px;top:22%;bottom:22%;width:3px;border-radius:3px;background:var(--sage);box-shadow:0 0 12px var(--sage)}
-#cmdk{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-start;justify-content:center;padding:12vh 16px 0;background:rgba(8,9,12,.55);backdrop-filter:blur(8px)}
-#cmdk.open{display:flex}
-#cmdk .cb{width:min(560px,100%);background:var(--paper2);border:1px solid var(--line2);border-radius:22px;box-shadow:0 60px 120px -30px rgba(0,0,0,.8);overflow:hidden;animation:slideUp .25s var(--ease2) both}
-#cmdk input{width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:18px 22px;font-size:16px;background:transparent;color:var(--ink);box-shadow:none}
-#cmdk ul{list-style:none;margin:0;padding:8px;max-height:46vh;overflow:auto}
-#cmdk li{padding:12px 16px;border-radius:12px;cursor:pointer;color:var(--ink-soft);display:flex;justify-content:space-between;gap:12px}
-#cmdk li.sel{background:color-mix(in srgb,var(--sage) 16%,transparent);color:var(--ink)}
-#cmdk .ft{padding:10px 18px;font-size:12px;color:var(--ink-faint);border-top:1px solid var(--line)}
 
 /* ══════════ BUCHHALTUNG ══════════ */
 #acct{position:fixed;inset:0;z-index:9000;display:none;overflow:auto;background:var(--paper)}#acct.open{display:block}
@@ -1918,6 +1909,18 @@ input,select,textarea{background:color-mix(in srgb,var(--paper3) 80%,transparent
 .ac-due>span{font-size:22px}.ac-due>div{flex:1}.ac-due b{display:block}.ac-due small{color:var(--ink-soft)}
 .bs-new{display:inline-block;margin-right:8px;padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sage);color:#1a0d02}
 #bs-tab-orders.has-new::after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:var(--sage);box-shadow:0 0 10px var(--sage)}
+
+/* ══════════ KORREKTUREN ══════════ */
+td.mono,.mono{white-space:nowrap}
+@media(min-width:1100px){.stat-strip.bento-dash,.stat-strip.bento-dash.has-lieferant{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+
+.stat-strip.bento-dash .stat-cell{container-type:inline-size}
+@container (max-width:230px){.bento-ic-bg{display:none}.stat-cell .sc-v{font-size:21px}}
+@media(max-height:920px){#scalebar .scale-tick{padding-top:7px;padding-bottom:7px}#scalebar .nav-group{padding-top:12px}}
+#page-bestellungen td:nth-child(2){min-width:150px}
+@media(max-width:640px){.ac-due{flex-wrap:wrap}.ac-due>div{flex-basis:70%}.ac-due .btn{width:100%}
+.ac-due .btn{text-align:center;justify-content:center}
+.main div[style*="flex-wrap:wrap"]>input,.main div[style*="flex-wrap:wrap"]>select{flex:1 1 100%;width:100%!important;min-width:0!important;box-sizing:border-box}}
 </style>
 </head>
 <body>
@@ -9361,7 +9364,7 @@ function openPalette(){
   const ticks=[...document.querySelectorAll('.scale-tick')].filter(t=>t.style.display!=='none');
   const inp=o.querySelector('#pal-in'), list=o.querySelector('#pal-list');
   const draw=()=>{ const q=inp.value.toLowerCase(); list.innerHTML='';
-    ticks.map(t=>({t,n:t.textContent.replace(/\s+/g,' ').trim().replace(/^\d+\s?/,'')})).filter(x=>x.n.toLowerCase().includes(q)).slice(0,8).forEach((x,i)=>{
+    ticks.map(t=>({t,n:t.textContent.replace(/\s+/g,' ').trim().replace(/^\d+\s?/,'').replace(/\s?\d+$/,'')})).filter(x=>x.n.toLowerCase().includes(q)).slice(0,14).forEach((x,i)=>{
       const d=document.createElement('div'); d.className='pal-item'+(i?'':' on'); d.textContent=x.n; d.onclick=()=>{ o.remove(); x.t.click(); }; list.appendChild(d); }); };
   draw(); inp.oninput=draw;
   inp.onkeydown=e=>{ if(e.key==='Enter') list.querySelector('.pal-item')?.click(); if(e.key==='Escape') o.remove(); };
@@ -9684,32 +9687,6 @@ window.addEventListener('unhandledrejection',e=>{ console.error(e.reason); if(Da
 </script>
 
 <script>
-/* Schnellsuche: Strg/Cmd+K */
-(function(){
-  const box=document.createElement('div'); box.id='cmdk';
-  box.innerHTML='<div class="cb"><input type="text" placeholder="Seite suchen …" autocomplete="off" aria-label="Schnellsuche"><ul></ul><div class="ft">↑ ↓ wählen · Enter öffnen · Esc schließen</div></div>';
-  document.body.appendChild(box);
-  const inp=box.querySelector('input'), ul=box.querySelector('ul'); let items=[],sel=0;
-  const entries=()=>[...document.querySelectorAll('.scale-tick')].filter(e=>getComputedStyle(e).display!=='none'&&e.textContent.trim()).map(e=>({el:e,t:e.textContent.trim().replace(/\s+/g,' ')}));
-  function draw(){ const q=inp.value.trim().toLowerCase(); items=entries().filter(x=>x.t.toLowerCase().includes(q)); sel=Math.min(sel,Math.max(0,items.length-1));
-    ul.innerHTML=''; items.forEach((x,i)=>{ const li=document.createElement('li'); li.className=i===sel?'sel':''; li.textContent=x.t; li.onclick=()=>go(i); ul.appendChild(li); });
-    if(!items.length){ const li=document.createElement('li'); li.textContent='Keine Treffer'; ul.appendChild(li); } }
-  function open(){ if(!entries().length) return; box.classList.add('open'); inp.value=''; sel=0; draw(); setTimeout(()=>inp.focus(),0); }
-  function close(){ box.classList.remove('open'); }
-  function go(i){ const x=items[i]; close(); if(x) x.el.click(); }
-  inp.addEventListener('input',()=>{ sel=0; draw(); });
-  box.addEventListener('mousedown',e=>{ if(e.target===box) close(); });
-  document.addEventListener('keydown',e=>{
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); box.classList.contains('open')?close():open(); return; }
-    if(!box.classList.contains('open')) return;
-    if(e.key==='Escape') close();
-    else if(e.key==='ArrowDown'){ e.preventDefault(); sel=Math.min(sel+1,items.length-1); draw(); }
-    else if(e.key==='ArrowUp'){ e.preventDefault(); sel=Math.max(sel-1,0); draw(); }
-    else if(e.key==='Enter'){ e.preventDefault(); go(sel); }
-  });
-})();
-</script>
-<script>
 (function(){
 const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const sales=()=>S.bestellungen.filter(b=>invAllowed(b)&&!(b.fuerLieferant&&b.userId===currentUserId));
@@ -9765,11 +9742,11 @@ function vUmsatz(){
   paid.forEach(b=>{ const k=String(b.paidAt||b.date).slice(0,7); m[k]=(m[k]||0)+b.total; c[cust(b)]=(c[cust(b)]||0)+b.total; b.items.forEach(i=>{ const n=PROD_MAP[i.prod]?prodLabel(i):i.prod; p[n]=(p[n]||0)+i.stueck; }); });
   const keys=[]; for(let i=11;i>=0;i--){ const d=new Date(); d.setDate(1); d.setMonth(d.getMonth()-i); keys.push(d.toISOString().slice(0,7)); }
   const mx=Math.max(1,...keys.map(k=>m[k]||0));
-  const bars=keys.map((k,i)=>{ const h=Math.round((m[k]||0)/mx*140); return `<g><rect x="${i*50+8}" y="${160-h}" width="34" height="${h}" rx="7" fill="var(--sage)" opacity="${k===ym?1:.55}"><title>${k}: ${pdfMoney(m[k]||0)}</title></rect><text x="${i*50+25}" y="178" text-anchor="middle" font-size="10" fill="var(--ink-faint)">${k.slice(5)}</text></g>`; }).join('');
+  const bars=keys.map((k,i)=>{ const v=m[k]||0, h=Math.max(v?6:0,Math.round(v/mx*120)); return `<g><rect x="${i*80+16}" y="${150-h}" width="48" height="${h}" rx="9" fill="var(--sage)" opacity="${k===ym?1:.55}"><title>${k}: ${pdfMoney(v)}</title></rect>${v?`<text x="${i*80+40}" y="${142-h}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink-soft)">${Math.round(v)} €</text>`:''}<text x="${i*80+40}" y="176" text-anchor="middle" font-size="12" fill="var(--ink-faint)">${k.slice(5)}/${k.slice(2,4)}</text></g>`; }).join('')+'<line x1="8" x2="952" y1="151" y2="151" stroke="var(--line2)"/>';
   const sum=Object.keys(m).filter(k=>k.startsWith(yy)).reduce((s,k)=>s+m[k],0), open=sales().filter(b=>!b.paid&&INVN.map[b.id]&&!cn()[b.id]).reduce((s,b)=>s+restAmount(b),0);
   const top=(o,f)=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,v])=>`<div class="ac-top"><span>${E(n)}</span><b>${f(v)}</b></div>`).join('')||'<p class="ac-e">Noch keine Daten.</p>';
   return `<div class="ac-bar" style="gap:8px"><button class="btn btn-ghost" onclick="acctReport(1)">Monatsbericht Vormonat</button><button class="btn btn-primary" onclick="acctReport(0)">Monatsbericht dieser Monat</button></div><div class="ac-k"><div><small>Umsatz ${yy}</small><b>${pdfMoney(sum)}</b></div><div><small>Dieser Monat</small><b>${pdfMoney(m[ym]||0)}</b></div><div><small>Offen</small><b>${pdfMoney(open)}</b></div></div>
-  <svg viewBox="0 0 600 186" style="width:100%;height:auto;margin:10px 0 22px">${bars}</svg>
+  <svg viewBox="0 0 960 190" style="width:100%;height:auto;margin:14px 0 24px">${bars}</svg>
   <div class="ac-two"><div><h4>Top Kunden</h4>${top(c,pdfMoney)}</div><div><h4>Top Produkte (Stück)</h4>${top(p,v=>v)}</div></div>`;
 }
 function render(){
@@ -9885,6 +9862,15 @@ window.bsDecorateNew=function(){
   const tab=document.getElementById('bs-tab-orders'); if(tab) tab.classList.toggle('has-new',n>0);
 };
 const ot=window.openBsTrack; window.openBsTrack=function(id){ const b=S.bestellungen.find(x=>x.id===id); if(b){ const s=seenGet(); s[b.id]=stepLabel(b); seenSet(s); } return ot.apply(this,arguments); };
+})();
+</script>
+<script>
+/* Menü: „Buchhaltung“ direkt vor „Konto & System“ anzeigen (nur optisch, die Reihenfolge im Code bleibt) */
+(function(){ const nav=document.getElementById('scalebar'); if(!nav) return;
+  const kids=[...nav.children], mine=['nav-acct-group','nav-acct-tick'];
+  const gi=kids.findIndex(e=>e.classList.contains('nav-group')&&/Konto/.test(e.textContent)); if(gi<0) return;
+  kids.forEach((e,i)=>{ if(i>=gi&&!mine.includes(e.id)) e.style.order=2; });
+  mine.forEach(id=>{ const e=document.getElementById(id); if(e) e.style.order=1; });
 })();
 </script>
 </body>
