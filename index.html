@@ -1855,7 +1855,7 @@ td,.sc-v,.badge,.pt{font-variant-numeric:tabular-nums}
 .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
 .btn-primary:active,.btn-ghost:active{transform:scale(.97)}
 :focus-visible{outline:2px solid var(--sage);outline-offset:2px;border-radius:8px}
-.modal{border-radius:24px;box-shadow:0 60px 120px -40px rgba(0,0,0,.75),inset 0 1px 0 var(--hair)}
+.modal{border-radius:calc(var(--r-card) + 4px);box-shadow:0 60px 120px -40px rgba(0,0,0,.75),inset 0 1px 0 var(--hair)}
 .modal-head h2,.modal-head h3{font-family:'Space Grotesk','Manrope',sans-serif;letter-spacing:-.02em}
 .sb-brand{border-bottom:1px solid var(--line)}
 .scale-tick{transition:background .2s var(--ease2),color .2s,box-shadow .2s}
@@ -1887,7 +1887,7 @@ input,select,textarea{background:color-mix(in srgb,var(--paper3) 80%,transparent
 .ac-head small{display:inline-block;padding:3px 11px;border-radius:999px;font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);background:color-mix(in srgb,var(--sage) 14%,transparent)}
 .ac-head h2{font:600 34px 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:8px 0 0}
 .ac-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
-.ac-card{position:relative;overflow:hidden;padding:18px 20px;border-radius:20px;border:1px solid var(--line);background:var(--paper2);box-shadow:inset 0 1px 0 var(--hair)}
+.ac-card{position:relative;overflow:hidden;padding:18px 20px;border-radius:var(--r-card);border:1px solid var(--line);background:var(--paper2);box-shadow:inset 0 1px 0 var(--hair)}
 .ac-card::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--sage),var(--accent2),transparent);opacity:.7}
 .ac-card small{display:block;color:var(--ink-faint);font-size:12px;font-weight:600}
 .ac-card b{display:block;margin:6px 0 4px;font:600 26px 'Space Grotesk',sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
@@ -1902,7 +1902,7 @@ input,select,textarea{background:color-mix(in srgb,var(--paper3) 80%,transparent
 .ac-chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}.ac-chips button{display:flex;gap:7px;align-items:center;padding:7px 13px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink-soft);font-weight:600;font-size:13px;cursor:pointer}
 .ac-chips button.on{border-color:var(--sage);color:var(--ink);background:color-mix(in srgb,var(--sage) 14%,transparent)}
 .ac-sel{display:flex;gap:8px;align-items:center;color:var(--ink-soft);font-weight:600}.ac-sel select{padding:8px 12px;border-radius:12px}
-.ac-t{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--paper2)}
+.ac-t{border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:var(--paper2)}
 .ac-th,.ac-r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1.1fr) 268px;gap:14px;align-items:center;padding:14px 20px}
 .ac-th{font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);background:var(--paper3);border-bottom:1px solid var(--line)}
 .ac-r{border-bottom:1px solid var(--line);font-size:14px;transition:background .15s}.ac-r:last-child{border:0}.ac-r:hover{background:color-mix(in srgb,var(--sage) 5%,transparent)}
@@ -1914,12 +1914,12 @@ input,select,textarea{background:color-mix(in srgb,var(--paper3) 80%,transparent
 .ac-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:56px 20px;text-align:center}.ac-empty span{font-size:40px}.ac-empty small{color:var(--ink-faint);max-width:360px}
 .ac-lead{margin:0 0 14px;color:var(--ink-soft)}
 .ac-mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.ac-mc{padding:20px;border-radius:20px;border:1px solid var(--line);background:var(--paper2);display:flex;flex-direction:column;gap:6px}
+.ac-mc{padding:20px;border-radius:var(--r-card);border:1px solid var(--line);background:var(--paper2);display:flex;flex-direction:column;gap:6px}
 .ac-mc .h{display:flex;justify-content:space-between;gap:8px}.ac-mc .h span{color:var(--ink-faint);font-size:12.5px}
 .ac-mc .v{font:600 28px 'Space Grotesk',sans-serif;letter-spacing:-.03em;color:#d4572f}
 .ac-mc .st{display:flex;align-items:center;gap:6px;margin:8px 0 10px}.ac-mc .st i{width:26px;height:6px;border-radius:6px;background:var(--paper3)}.ac-mc .st i.on{background:#d4572f}.ac-mc .st small{margin:0 0 0 6px}
 .ac-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:6px}.ac-mini div{padding:14px 18px;border-radius:16px;background:var(--paper3)}.ac-mini small{display:block;color:var(--ink-faint);font-size:12px}.ac-mini b{font:600 20px 'Space Grotesk',sans-serif}
-.ac-chart{padding:14px 18px 8px;margin:14px 0 22px;border:1px solid var(--line);border-radius:20px;background:var(--paper2)}.ac-chart small{color:var(--ink-faint);font-size:12px}
+.ac-chart{padding:14px 18px 8px;margin:14px 0 22px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--paper2)}.ac-chart small{color:var(--ink-faint);font-size:12px}
 .ac-two{display:grid;grid-template-columns:1fr 1fr;gap:24px}.ac-two h4{margin:0 0 12px}
 .ac-top{margin-bottom:12px}.ac-top div{display:flex;justify-content:space-between;margin-bottom:5px;font-size:14px}.ac-top i{display:block;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--sage),var(--accent2))}.ac-none{color:var(--ink-faint)}
 @media(max-width:860px){.ac-kpis{grid-template-columns:1fr 1fr}.ac-two,.ac-mini{grid-template-columns:1fr}.ac-th{display:none}.ac-r{grid-template-columns:1fr auto;gap:8px}.ac-r .k,.ac-r .a{grid-column:1/-1}.ac-r .m{grid-row:1;grid-column:2}.ac-r .s{grid-column:1/-1}.ac-r .a{flex-wrap:wrap}}
@@ -1952,7 +1952,7 @@ td.mono,.mono{white-space:nowrap}
 .pq-box{width:min(460px,100%);padding:28px;border-radius:26px;background:var(--paper2);border:1px solid var(--line2);box-shadow:0 60px 120px -40px rgba(0,0,0,.8);text-align:center;animation:slideUp .3s var(--ease2) both}
 .pq-box h3{margin:0 0 4px;font:600 22px 'Space Grotesk',sans-serif;letter-spacing:-.02em}.pq-box p{margin:0 0 20px;color:var(--ink-soft)}
 .pq-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-.pq-row button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 10px;border-radius:20px;border:1px solid var(--line2);background:var(--paper3);color:var(--ink);cursor:pointer;transition:transform .18s var(--ease2),border-color .18s,box-shadow .18s}
+.pq-row button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 10px;border-radius:var(--r-card);border:1px solid var(--line2);background:var(--paper3);color:var(--ink);cursor:pointer;transition:transform .18s var(--ease2),border-color .18s,box-shadow .18s}
 .pq-row button:hover{transform:translateY(-2px);border-color:var(--sage)}
 .pq-row button.on{border-color:var(--sage);box-shadow:0 0 0 3px color-mix(in srgb,var(--sage) 22%,transparent)}
 .pq-row span{font-size:34px}.pq-row b{font-size:16px}.pq-row small{color:var(--ink-faint);font-size:12px}
@@ -1971,6 +1971,37 @@ td.mono,.mono{white-space:nowrap}
 .mt-foot{display:flex;gap:8px;align-items:center;padding:14px 26px;border-top:1px solid var(--line)}.mt-foot span{flex:1}
 .ac-lead-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}.ac-lead-row .ac-lead{margin:0}
 @media(max-width:560px){.mt-row{grid-template-columns:1fr}.mt-foot{flex-wrap:wrap}.mt-foot span{display:none}}
+/* ══════════ DESIGN-STUDIO ══════════ */
+.st-sec{margin-bottom:22px}.st-sec h4{margin:0 0 10px;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:4px 32px}
+.st-looks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.st-look{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 10px 12px;border-radius:var(--r-card,18px);border:1px solid var(--line2);background:var(--paper3);color:var(--ink);cursor:pointer;transition:transform .18s var(--ease2),border-color .18s,box-shadow .18s}
+.st-look:hover{transform:translateY(-2px);border-color:var(--sage);box-shadow:0 14px 30px -18px var(--sage)}
+.st-look .pv{position:relative;display:block;height:64px;border-radius:calc(var(--r-card,18px) - 6px);margin-bottom:8px;overflow:hidden;border:1px solid rgba(128,128,128,.25)}
+.st-look .pv i{position:absolute;left:10px;top:10px;width:34px;height:8px;border-radius:6px}.st-look .pv b{position:absolute;left:10px;top:26px;right:34px;height:8px;border-radius:6px}.st-look .pv em{position:absolute;left:10px;top:42px;right:10px;height:12px;border-radius:6px}
+.st-look strong{font-size:14px}.st-look small{color:var(--ink-faint);font-size:12px}
+.st-seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:999px;background:var(--paper3)}
+.st-seg button{flex:1;padding:9px 10px;border:0;border-radius:999px;background:transparent;color:var(--ink-soft);font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.st-seg button.on{background:color-mix(in srgb,var(--sage) 20%,var(--paper2));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sage) 50%,transparent)}
+.st-hint{margin:8px 2px 0;color:var(--ink-faint);font-size:12.5px}
+.st-custom{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;font-weight:600;font-size:13px}
+.st-custom input[type=color]{width:44px;height:34px;padding:2px;border-radius:10px;border:1px solid var(--line2);background:var(--paper3);cursor:pointer}
+.st-btns{display:flex;gap:8px;flex-wrap:wrap}
+/* Wirkung der Optionen */
+html[data-radius="sharp"]{--r:4px;--r-lg:8px;--r-card:8px;--r-ctl:4px}
+html[data-radius="round"]{--r:18px;--r-lg:30px;--r-card:30px;--r-ctl:18px}
+html[data-density="compact"] td,html[data-density="compact"] th{padding:8px 14px!important}
+html[data-density="compact"] .main{padding-top:20px}
+html[data-density="compact"] #scalebar .scale-tick{padding-top:6px;padding-bottom:6px}
+html[data-density="compact"] .stat-strip.bento-dash{gap:10px}
+html[data-density="airy"] td,html[data-density="airy"] th{padding:20px 24px!important}
+html[data-density="airy"] .main{padding-top:44px}
+html[data-density="airy"] #scalebar .scale-tick{padding-top:12px;padding-bottom:12px}
+html[data-density="airy"] .stat-strip.bento-dash{gap:22px}
+html[data-font="system"] body,html[data-font="system"] button,html[data-font="system"] input,html[data-font="system"] select,html[data-font="system"] textarea,html[data-font="system"] .pt,html[data-font="system"] .card-head h3,html[data-font="system"] .sch h3,html[data-font="system"] .ac-head h2,html[data-font="system"] .ac-card b,html[data-font="system"] .sc-v{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif!important}
+html[data-font="classic"] .pt,html[data-font="classic"] .card-head h3,html[data-font="classic"] .sch h3,html[data-font="classic"] .ac-head h2,html[data-font="classic"] .modal-head h3,html[data-font="classic"] .modal-head h2,html[data-font="classic"] h1,html[data-font="classic"] h2{font-family:Georgia,'Times New Roman',serif!important;letter-spacing:0!important;font-weight:600}
+html[data-bg="calm"] body,html[data-bg="calm"] #acct{background-image:none!important}
+html[data-bg="calm"] .ph::before,html[data-bg="calm"] .ph::after{background-image:none!important}
 </style>
 </head>
 <body>
@@ -2502,6 +2533,22 @@ create policy "eigenverbrauch eigener user"
     <!-- EINSTELLUNGEN -->
     <div class="page" id="page-einstellungen">
       <div class="ph"><div><div class="ph-eyebrow" data-i18n="page.einstellungen.eyebrow">Konfiguration</div><div class="pt" data-i18n="page.einstellungen.title">Einstellungen</div><div class="ps" data-i18n="page.einstellungen.sub">App konfigurieren und Konto verwalten</div></div></div>
+      <div class="set-card sg full" id="set-card-studio" style="margin-bottom:16px">
+        <div class="sch"><div class="sch-ic"><svg class="svg-ic"><use href="#ic-palette"/></svg></div><div><h3>Design-Studio</h3><p>Gestalte NicoFlow nach deinem Geschmack. Änderungen gelten sofort und werden auf diesem Gerät gespeichert.</p></div></div>
+        <div class="scb">
+          <div class="st-sec"><h4>Fertige Looks</h4><div class="st-looks" id="st-looks"></div></div>
+          <div class="st-grid">
+            <div class="st-sec"><h4>Erscheinungsbild</h4><div class="st-seg" data-k="mode"><button type="button" data-v="light">☀️ Hell</button><button type="button" data-v="dark">🌙 Dunkel</button><button type="button" data-v="auto">🖥 Automatisch</button></div><p class="st-hint">„Automatisch“ folgt der Einstellung deines Geräts.</p></div>
+            <div class="st-sec"><h4>Akzentfarbe</h4><div id="st-accent-slot"></div><label class="st-custom"><span>Eigene Farbe</span><input type="color" id="st-custom" aria-label="Eigene Akzentfarbe"><button type="button" class="btn btn-ghost" id="st-custom-reset">Zurück zu den Farben</button></label></div>
+            <div class="st-sec"><h4>Ecken</h4><div class="st-seg" data-k="radius"><button type="button" data-v="sharp">Eckig</button><button type="button" data-v="std">Standard</button><button type="button" data-v="round">Rund</button></div></div>
+            <div class="st-sec"><h4>Dichte</h4><div class="st-seg" data-k="density"><button type="button" data-v="compact">Kompakt</button><button type="button" data-v="std">Standard</button><button type="button" data-v="airy">Luftig</button></div></div>
+            <div class="st-sec"><h4>Schriftart</h4><div class="st-seg" data-k="font"><button type="button" data-v="modern">Modern</button><button type="button" data-v="system">System</button><button type="button" data-v="classic">Klassisch</button></div></div>
+            <div class="st-sec"><h4>Schriftgröße</h4><div id="st-font-slot"></div></div>
+            <div class="st-sec"><h4>Hintergrund</h4><div class="st-seg" data-k="bg"><button type="button" data-v="live">Lebendig</button><button type="button" data-v="calm">Ruhig</button></div><p class="st-hint">„Ruhig“ blendet Farbverläufe und Wellen aus.</p></div>
+            <div class="st-sec"><h4>Design sichern</h4><div class="st-btns"><button type="button" class="btn btn-ghost" id="st-export">Exportieren</button><label class="btn btn-ghost" style="cursor:pointer">Importieren<input type="file" id="st-import" accept="application/json,.json" hidden></label><button type="button" class="btn btn-ghost" id="st-reset">Zurücksetzen</button></div><p class="st-hint">Mit Export und Import nimmst du dein Design auf ein anderes Gerät mit.</p></div>
+          </div>
+        </div>
+      </div>
       <div class="sg" style="margin-bottom:16px" id="set-row-1">
         <div class="set-card" id="set-card-konto">
           <div class="sch"><div class="sch-ic"><svg class="svg-ic"><use href="#ic-user-circle"/></svg></div><div><h3>Mein Konto</h3><p>Benutzername & Passwort</p></div></div>
@@ -3263,7 +3310,7 @@ alter table profiles add column if not exists adresse text;</pre>
 <p>Dein Konto nutzt ein <b>Passwort</b> (mindestens 10 Zeichen) oder eine <b>PIN</b> (6 bis 8 Ziffern).</p>
 <p><b>Achtung:</b> Nach <b>5 falschen Versuchen</b> wird dein Konto gesperrt. Der Administrator schaltet es wieder frei.</p>
 <h2>Was du unter „Einstellungen“ findest</h2>
-<ul><li><b>Passwort oder PIN ändern.</b> Du musst dafür dein altes Passwort eingeben.</li><li><b>Telefon und Adresse</b> eintragen.</li><li><b>Mein Lieferant:</b> Wähle hier, bei wem du selbst einkaufst. Das brauchst du nur, wenn du einen Lieferanten hast.</li><li><b>Anzeige:</b> hell oder dunkel, Schriftgröße, Farben und Sprache.</li><li><b>Backup:</b> Deine Daten als Datei herunterladen.</li></ul>
+<ul><li><b>Passwort oder PIN ändern.</b> Du musst dafür dein altes Passwort eingeben.</li><li><b>Telefon und Adresse</b> eintragen.</li><li><b>Mein Lieferant:</b> Wähle hier, bei wem du selbst einkaufst. Das brauchst du nur, wenn du einen Lieferanten hast.</li><li><b>Design-Studio:</b> ganz oben in den Einstellungen. Wähle einen fertigen Look (Signal, Klar, Business, Weich, Nacht) oder gestalte selbst: Hell, Dunkel oder Automatisch, Akzentfarbe (auch eigene), Ecken, Dichte, Schriftart, Schriftgröße und Hintergrund. Mit <b>Exportieren</b> und <b>Importieren</b> nimmst du dein Design auf ein anderes Gerät mit, <b>Zurücksetzen</b> stellt den Standard wieder her. Die Sprache stellst du darunter bei „Anzeige“ ein.</li><li><b>Backup:</b> Deine Daten als Datei herunterladen.</li></ul>
 </section>
 <section class="hb-ch" id="hb-ch-3"><h1>3. Preise, Kunden und Lager einrichten</h1>
 <h2>Preise</h2>
@@ -3342,7 +3389,7 @@ alter table profiles add column if not exists adresse text;</pre>
 <p>Dein Konto nutzt ein <b>Passwort</b> (mindestens 10 Zeichen) oder eine <b>PIN</b> (6 bis 8 Ziffern).</p>
 <p><b>Achtung:</b> Nach <b>5 falschen Versuchen</b> wird dein Konto gesperrt. Der Administrator schaltet es wieder frei.</p>
 <h2>Was du unter „Einstellungen“ findest</h2>
-<ul><li><b>Passwort oder PIN ändern.</b> Du musst dafür dein altes Passwort eingeben.</li><li><b>Telefon und Adresse</b> eintragen. Das ist wichtig: Deine Kunden sehen daraus eine Kontaktkarte mit Anruf und Route.</li><li><b>Mein Lieferant:</b> Wähle hier, bei wem du selbst einkaufst. Das brauchst du nur, wenn du einen Lieferanten hast.</li><li><b>Anzeige:</b> hell oder dunkel, Schriftgröße, Farben und Sprache.</li><li><b>Backup:</b> Deine Daten als Datei herunterladen.</li></ul>
+<ul><li><b>Passwort oder PIN ändern.</b> Du musst dafür dein altes Passwort eingeben.</li><li><b>Telefon und Adresse</b> eintragen. Das ist wichtig: Deine Kunden sehen daraus eine Kontaktkarte mit Anruf und Route.</li><li><b>Mein Lieferant:</b> Wähle hier, bei wem du selbst einkaufst. Das brauchst du nur, wenn du einen Lieferanten hast.</li><li><b>Design-Studio:</b> ganz oben in den Einstellungen. Wähle einen fertigen Look (Signal, Klar, Business, Weich, Nacht) oder gestalte selbst: Hell, Dunkel oder Automatisch, Akzentfarbe (auch eigene), Ecken, Dichte, Schriftart, Schriftgröße und Hintergrund. Mit <b>Exportieren</b> und <b>Importieren</b> nimmst du dein Design auf ein anderes Gerät mit, <b>Zurücksetzen</b> stellt den Standard wieder her. Die Sprache stellst du darunter bei „Anzeige“ ein.</li><li><b>Backup:</b> Deine Daten als Datei herunterladen.</li></ul>
 </section>
 <section class="hb-ch" id="hb-ch-3"><h1>3. Du als Lieferant</h1>
 <p>Dein Konto ist ein <b>Spezial-Konto</b>. Andere Benutzer können dich als ihren Lieferanten eintragen und bei dir bestellen. Dafür hast du den Menüpunkt <b>Lieferantenkunden</b>.</p>
@@ -10052,6 +10099,96 @@ window.printInvoice=function(id){
   return pi.call(self,id);
 };
 window.acctPay=id=>{ const b=S.bestellungen.find(x=>String(x.id)===String(id)); if(b) askPay(b,()=>{ try{ acctTab('archiv'); }catch(e){} },true); };
+})();
+</script>
+<script>
+(function(){
+/* Design-Studio */
+const LK={radius:'std',density:'std',font:'modern',bg:'live',auto:false,custom:null};
+const OK={radius:['sharp','std','round'],density:['compact','std','airy'],font:['modern','system','classic'],bg:['live','calm']};
+const get=k=>VS[k]!=null?VS[k]:LK[k];
+const hexRGB=h=>{ h=h.replace('#',''); return [0,2,4].map(i=>parseInt(h.substr(i,2),16)); };
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const toHex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join('');
+const root=document.documentElement;
+function paint(hex){ const a=hexRGB(hex), st=root.style, lum=(0.299*a[0]+0.587*a[1]+0.114*a[2])/255;
+  st.setProperty('--foil',`linear-gradient(135deg,${toHex(mix(a,[255,255,255],.32))},${hex} 55%,${toHex(mix(a,[0,0,0],.18))})`);
+  st.setProperty('--glow',`rgba(${a[0]},${a[1]},${a[2]},.13)`); st.setProperty('--on-accent',lum>0.58?'#111':'#fff'); }
+function accent(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(hex)) return; const a=hexRGB(hex), st=root.style, lum=(0.299*a[0]+0.587*a[1]+0.114*a[2])/255;
+  st.setProperty('--sage',hex); st.setProperty('--sage-deep',toHex(mix(a,[255,255,255],.35))); st.setProperty('--sage-bg',toHex(mix(a,[16,18,22],.86))); st.setProperty('--on-accent',lum>0.58?'#111':'#fff');
+  paint(hex); VS.custom=hex; saveVis();
+}
+function clearCustom(){ VS.custom=null; root.style.removeProperty('--on-accent'); }
+function applyAuto(){ if(VS.auto) root.setAttribute('data-mode',matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'); }
+function applyLook(){
+  ['radius','density','font','bg'].forEach(k=>{ const v=get(k); if(OK[k].includes(v)&&v!==LK[k]) root.setAttribute('data-'+k,v); else root.removeAttribute('data-'+k); });
+  applyAuto(); if(VS.custom) accent(VS.custom); else paint(THEMES[VS.themeIdx||0].accent); sync();
+}
+function sync(){
+  document.querySelectorAll('#set-card-studio .st-seg').forEach(g=>{ const k=g.dataset.k, cur=k==='mode'?(VS.auto?'auto':VS.mode):get(k); g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur)); });
+  const c=document.getElementById('st-custom'); if(c) c.value=VS.custom||THEMES[VS.themeIdx||0].accent;
+  document.querySelectorAll('#st-looks .st-look').forEach(l=>l.classList.remove('on'));
+}
+function densityFlags(){ VS.compact=get('density')==='compact'; const cb=document.getElementById('set-compact'); if(cb) cb.checked=VS.compact; applyViz(); }
+function setKey(k,v){
+  if(k==='mode'){ if(v==='auto'){ VS.auto=true; applyAuto(); saveVis(); } else { VS.auto=false; applyMode(v); } }
+  else{ VS[k]=v; saveVis(); if(k==='density') densityFlags(); }
+  applyLook();
+}
+const LOOKS=[
+ {n:'Signal',d:'Dunkel · Orange',p:{mode:'dark',theme:0,radius:'std',density:'std',font:'modern',bg:'live'},bg:'#0d0f12',ac:0},
+ {n:'Klar',d:'Hell · Azur · Rund',p:{mode:'light',theme:1,radius:'round',density:'std',font:'modern',bg:'calm'},bg:'#f4f1ea',ac:1},
+ {n:'Business',d:'Hell · Graphit · Eckig',p:{mode:'light',theme:11,radius:'sharp',density:'compact',font:'system',bg:'calm'},bg:'#eef0f2',ac:11},
+ {n:'Weich',d:'Hell · Rosé · Luftig',p:{mode:'light',theme:9,radius:'round',density:'airy',font:'modern',bg:'live'},bg:'#f7f0ee',ac:9},
+ {n:'Nacht',d:'Dunkel · Indigo',p:{mode:'dark',theme:8,radius:'round',density:'std',font:'modern',bg:'calm'},bg:'#0c0d14',ac:8}];
+function preset(p){
+  clearCustom(); VS.radius=p.radius; VS.density=p.density; VS.font=p.font; VS.bg=p.bg; VS.auto=false;
+  applyTheme(p.theme); applyMode(p.mode); densityFlags(); applyLook(); saveVis();
+}
+function exportDesign(){
+  const o={nicoflow_design:1}; ['themeIdx','custom','mode','auto','radius','density','font','bg','fontSize','anim','compact','liquidGlass'].forEach(k=>{ if(VS[k]!=null) o[k]=VS[k]; });
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'})); a.download='nicoflow-design.json'; a.click();
+}
+function importDesign(file){
+  const r=new FileReader(); r.onload=()=>{ try{
+    const o=JSON.parse(r.result); if(!o||o.nicoflow_design!==1) throw 0;
+    const ti=Number.isInteger(o.themeIdx)&&o.themeIdx>=0&&o.themeIdx<THEMES.length?o.themeIdx:0;
+    ['radius','density','font','bg'].forEach(k=>{ if(OK[k].includes(o[k])) VS[k]=o[k]; });
+    VS.auto=o.auto===true; clearCustom(); applyTheme(ti); if(/^#[0-9a-f]{6}$/i.test(o.custom||'')) accent(o.custom);
+    if(FONT_SIZES[o.fontSize]) applyFontSize(o.fontSize); applyLiquidGlass(o.liquidGlass!==false);
+    const an=document.getElementById('set-anim'); if(an) an.checked=o.anim!==false;
+    applyMode(o.mode==='light'?'light':'dark'); densityFlags(); applyLook(); saveVis(); showToast('Design importiert. ✓');
+  }catch(e){ showToast('Diese Datei ist kein NicoFlow-Design.','⚠'); } }; r.readAsText(file);
+}
+function resetDesign(){
+  if(!confirm('Alle Design-Einstellungen auf den Standard zurücksetzen?')) return;
+  clearCustom(); ['radius','density','font','bg'].forEach(k=>VS[k]=LK[k]); VS.auto=false;
+  applyTheme(0); applyMode('dark'); applyFontSize('md'); applyLiquidGlass(true);
+  const an=document.getElementById('set-anim'); if(an) an.checked=true; densityFlags(); applyLook(); saveVis(); showToast('Design zurückgesetzt. ✓');
+}
+function build(){
+  const card=document.getElementById('set-card-studio'); if(!card||card.dataset.ready) return; card.dataset.ready='1';
+  document.getElementById('st-looks').innerHTML=LOOKS.map((l,i)=>`<button type="button" class="st-look" data-i="${i}"><span class="pv" style="background:${l.bg}"><i style="background:${THEMES[l.ac].accent}"></i><b style="background:${THEMES[l.ac].accent}55"></b><em style="background:${THEMES[l.ac].accent}33"></em></span><strong>${l.n}</strong><small>${l.d}</small></button>`).join('');
+  document.getElementById('st-looks').addEventListener('click',e=>{ const b=e.target.closest('.st-look'); if(b) preset(LOOKS[+b.dataset.i].p); });
+  card.querySelectorAll('.st-seg').forEach(g=>g.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setKey(g.dataset.k,b.dataset.v); }));
+  // vorhandene Bausteine hierher verschieben (IDs und Funktionen bleiben erhalten)
+  const tg=document.getElementById('theme-grid'), fs=document.getElementById('fontsize-group');
+  if(tg){ const par=tg.parentElement; document.getElementById('st-accent-slot').appendChild(tg); tg.addEventListener('click',()=>{ clearCustom(); saveVis(); },true); if(par&&par.id!=='st-accent-slot') par.style.display='none'; }
+  if(fs){ const par=fs.parentElement; document.getElementById('st-font-slot').appendChild(fs); if(par) par.style.display='none'; }
+  ['set-lightmode','set-compact'].forEach(id=>{ const r=document.getElementById(id)?.closest('.sr'); if(r) r.style.display='none'; });
+  document.getElementById('st-custom').addEventListener('input',e=>accent(e.target.value));
+  document.getElementById('st-custom-reset').onclick=()=>{ clearCustom(); applyTheme(VS.themeIdx||0); saveVis(); sync(); };
+  document.getElementById('st-export').onclick=exportDesign;
+  document.getElementById('st-import').addEventListener('change',e=>{ if(e.target.files[0]) importDesign(e.target.files[0]); e.target.value=''; });
+  document.getElementById('st-reset').onclick=resetDesign;
+  sync();
+}
+const at=window.applyTheme; window.applyTheme=function(){ const r=at.apply(this,arguments); try{ if(VS.custom) accent(VS.custom); else paint(THEMES[VS.themeIdx||0].accent); sync(); }catch(e){} return r; };
+const am=window.applyMode; window.applyMode=function(){ const r=am.apply(this,arguments); try{ applyAuto(); sync(); }catch(e){} return r; };
+const rs=window.renderSettings; window.renderSettings=function(){ const r=rs.apply(this,arguments); try{ build(); sync(); }catch(e){} return r; };
+try{ matchMedia('(prefers-color-scheme: light)').addEventListener('change',applyAuto); }catch(e){}
+applyLook();
 })();
 </script>
 </body>
