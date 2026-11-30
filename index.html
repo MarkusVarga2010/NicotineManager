@@ -1957,6 +1957,20 @@ td.mono,.mono{white-space:nowrap}
 .pq-row button.on{border-color:var(--sage);box-shadow:0 0 0 3px color-mix(in srgb,var(--sage) 22%,transparent)}
 .pq-row span{font-size:34px}.pq-row b{font-size:16px}.pq-row small{color:var(--ink-faint);font-size:12px}
 @media(max-width:520px){.ac-tabs{width:100%}.ac-tabs button{padding:9px 12px;flex:1;justify-content:center}.ac-head h2{font-size:28px}}
+/* ══════════ MAHNSCHREIBEN-EDITOR ══════════ */
+#mt-ed{position:fixed;inset:0;z-index:9400;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(8,9,12,.62);backdrop-filter:blur(8px)}#mt-ed.open{display:flex}
+.mt-box{width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:26px;background:var(--paper2);border:1px solid var(--line2);box-shadow:0 60px 120px -40px rgba(0,0,0,.8);overflow:hidden;animation:slideUp .3s var(--ease2) both}
+.mt-head{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 26px 14px;border-bottom:1px solid var(--line)}.mt-head small{color:var(--sage);font:700 10.5px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}.mt-head h3{margin:4px 0 0;font:600 22px 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.mt-body{padding:18px 26px;overflow:auto}
+.mt-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}.mt-tabs button{padding:8px 16px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--ink-soft);font-weight:600;cursor:pointer}.mt-tabs button.on{border-color:var(--sage);color:var(--ink);background:color-mix(in srgb,var(--sage) 16%,transparent)}
+.mt-l{display:block;margin:0 0 6px;font-weight:600;font-size:13px}.mt-l small{display:block;color:var(--ink-faint);font-weight:400;margin-top:2px}
+.mt-body textarea{width:100%;box-sizing:border-box;resize:vertical;line-height:1.55;border-radius:14px;padding:12px 14px}
+.mt-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 16px}.mt-chips small{color:var(--ink-faint);margin-right:4px}.mt-chips button{padding:4px 11px;border-radius:999px;border:1px solid var(--line2);background:var(--paper3);color:var(--ink-soft);font-size:12px;cursor:pointer}.mt-chips button:hover{border-color:var(--sage);color:var(--ink)}
+.mt-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mt-row input{width:100%;box-sizing:border-box}
+.mt-note{margin:14px 0 0;color:var(--ink-faint);font-size:12.5px}
+.mt-foot{display:flex;gap:8px;align-items:center;padding:14px 26px;border-top:1px solid var(--line)}.mt-foot span{flex:1}
+.ac-lead-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}.ac-lead-row .ac-lead{margin:0}
+@media(max-width:560px){.mt-row{grid-template-columns:1fr}.mt-foot{flex-wrap:wrap}.mt-foot span{display:none}}
 </style>
 </head>
 <body>
@@ -3288,7 +3302,7 @@ alter table profiles add column if not exists adresse text;</pre>
 <p><b>Wichtig:</b> Rechnungen gibt es für Kunden und Konten. <b>Besteller</b> bekommen keine Rechnung. Sie können nur bestellen.</p>
 <h2>Buchhaltung</h2>
 <p>Im Menü findest du <b>Buchhaltung</b>. Oben siehst du vier Kennzahlen: Umsatz, offene Posten, überfällige Rechnungen und die Zahl der Rechnungen. Darunter gibt es drei Reiter:</p>
-<ul><li><b>Rechnungen:</b> alle Rechnungen mit Suche (Nummer oder Kunde) und Filter: Alle, Offen, Überfällig, Bezahlt, Storniert. Pro Rechnung kannst du das PDF laden, es senden, die Zahlart ändern oder stornieren. Mit <b>CSV-Export</b> bekommt dein Steuerberater die Liste.</li><li><b>Mahnwesen:</b> überfällige Rechnungen als Karten mit Betrag, Tagen im Verzug und Mahnstufe. Du erstellst nacheinander Zahlungserinnerung, 1. Mahnung und Letzte Mahnung als PDF.</li><li><b>Umsatz:</b> Balkendiagramm für ein Jahr (mit Vergleich zum Vorjahr), Jahresumsatz, Durchschnitt pro Monat, Top-Kunden und Top-Produkte. Mit <b>„Monatsbericht“</b> erstellst du eine PDF-Seite für diesen Monat oder den Vormonat.</li></ul>
+<ul><li><b>Rechnungen:</b> alle Rechnungen mit Suche (Nummer oder Kunde) und Filter: Alle, Offen, Überfällig, Bezahlt, Storniert. Pro Rechnung kannst du das PDF laden, es senden, die Zahlart ändern oder stornieren. Mit <b>CSV-Export</b> bekommt dein Steuerberater die Liste.</li><li><b>Mahnwesen:</b> überfällige Rechnungen als Karten mit Betrag, Tagen im Verzug und Mahnstufe. Du erstellst nacheinander Zahlungserinnerung, 1. Mahnung und Letzte Mahnung als PDF. Mit <b>„Mahnschreiben bearbeiten“</b> passt du für jede Stufe den Text, die Zahlungsfrist und die Mahnspesen an. Platzhalter wie {kunde}, {rechnung} oder {frist} setzt die App automatisch ein. Mit „Vorschau“ siehst du das PDF vorab, „Standard wiederherstellen“ setzt eine Stufe zurück.</li><li><b>Umsatz:</b> Balkendiagramm für ein Jahr (mit Vergleich zum Vorjahr), Jahresumsatz, Durchschnitt pro Monat, Top-Kunden und Top-Produkte. Mit <b>„Monatsbericht“</b> erstellst du eine PDF-Seite für diesen Monat oder den Vormonat.</li></ul>
 <p><b>Storno:</b> Im Archiv erstellt „Storno“ eine Gutschrift mit eigener Nummer (GS-2026-00001). Die Rechnung steht danach als „Storniert“ da.</p>
 <p>Das Archiv zeigt nur Rechnungen, die nach dem Update erstellt wurden.</p>
 </section>
@@ -3381,7 +3395,7 @@ alter table profiles add column if not exists adresse text;</pre>
 <p><b>Wichtig:</b> Rechnungen gibt es für Kunden und Konten. <b>Besteller</b> bekommen keine Rechnung. Sie können nur bestellen.</p>
 <h2>Buchhaltung</h2>
 <p>Im Menü findest du <b>Buchhaltung</b>. Oben siehst du vier Kennzahlen: Umsatz, offene Posten, überfällige Rechnungen und die Zahl der Rechnungen. Darunter gibt es drei Reiter:</p>
-<ul><li><b>Rechnungen:</b> alle Rechnungen mit Suche (Nummer oder Kunde) und Filter: Alle, Offen, Überfällig, Bezahlt, Storniert. Pro Rechnung kannst du das PDF laden, es senden, die Zahlart ändern oder stornieren. Mit <b>CSV-Export</b> bekommt dein Steuerberater die Liste.</li><li><b>Mahnwesen:</b> überfällige Rechnungen als Karten mit Betrag, Tagen im Verzug und Mahnstufe. Du erstellst nacheinander Zahlungserinnerung, 1. Mahnung und Letzte Mahnung als PDF.</li><li><b>Umsatz:</b> Balkendiagramm für ein Jahr (mit Vergleich zum Vorjahr), Jahresumsatz, Durchschnitt pro Monat, Top-Kunden und Top-Produkte. Mit <b>„Monatsbericht“</b> erstellst du eine PDF-Seite für diesen Monat oder den Vormonat.</li></ul>
+<ul><li><b>Rechnungen:</b> alle Rechnungen mit Suche (Nummer oder Kunde) und Filter: Alle, Offen, Überfällig, Bezahlt, Storniert. Pro Rechnung kannst du das PDF laden, es senden, die Zahlart ändern oder stornieren. Mit <b>CSV-Export</b> bekommt dein Steuerberater die Liste.</li><li><b>Mahnwesen:</b> überfällige Rechnungen als Karten mit Betrag, Tagen im Verzug und Mahnstufe. Du erstellst nacheinander Zahlungserinnerung, 1. Mahnung und Letzte Mahnung als PDF. Mit <b>„Mahnschreiben bearbeiten“</b> passt du für jede Stufe den Text, die Zahlungsfrist und die Mahnspesen an. Platzhalter wie {kunde}, {rechnung} oder {frist} setzt die App automatisch ein. Mit „Vorschau“ siehst du das PDF vorab, „Standard wiederherstellen“ setzt eine Stufe zurück.</li><li><b>Umsatz:</b> Balkendiagramm für ein Jahr (mit Vergleich zum Vorjahr), Jahresumsatz, Durchschnitt pro Monat, Top-Kunden und Top-Produkte. Mit <b>„Monatsbericht“</b> erstellst du eine PDF-Seite für diesen Monat oder den Vormonat.</li></ul>
 <p><b>Storno:</b> Im Archiv erstellt „Storno“ eine Gutschrift mit eigener Nummer (GS-2026-00001). Die Rechnung steht danach als „Storniert“ da.</p>
 <p>Das Archiv zeigt nur Rechnungen, die nach dem Update erstellt wurden.</p>
 </section>
@@ -8204,7 +8218,8 @@ function printInvoiceFromDetail(){
 const INV_DEFAULTS={zahlart:'frage',firma:'',name:'',zusatz:'',strasse:'',plz:'',ort:'',land:'Österreich',uid:'',email:'',telefon:'',web:'',bank:'',iban:'',bic:'',ziel:14,ust:0,steuerhinweis:'',prefix:'RE',intro:'',outro:'Vielen Dank für Ihren Einkauf!',farbe:'#FF7A29'};
 const INV_FIELDS=['zahlart','firma','name','zusatz','strasse','plz','ort','land','uid','email','telefon','web','bank','iban','bic','ziel','ust','steuerhinweis','prefix','intro','outro','farbe'];
 let INV=Object.assign({},INV_DEFAULTS);
-let INVN={n:{},map:{},cn:{},m:{},pay:{}};
+let INVN={n:{},map:{},cn:{},m:{},md:{},pay:{}};
+let MT={};
 const r2=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
 function loadInvProfile(authUser){
   let m={};
@@ -8213,6 +8228,8 @@ function loadInvProfile(authUser){
   INV=Object.assign({},INV_DEFAULTS,m);
   let qa={},qc={}; try{ qa=(authUser&&authUser.user_metadata&&authUser.user_metadata.inv_n)||{}; }catch(e){} try{ qc=JSON.parse(localStorage.getItem('nf_invn_'+(authUser&&authUser.id))||'{}')||{}; }catch(e){}
   INVN=invUnpack(invCount(qc)>invCount(qa)?qc:qa);
+  let ma={},mc={}; try{ ma=(authUser&&authUser.user_metadata&&authUser.user_metadata.mahn)||{}; }catch(e){} try{ mc=JSON.parse(localStorage.getItem('nf_mahn_'+(authUser&&authUser.id))||'{}')||{}; }catch(e){}
+  MT=(mc.ts||0)>(ma.ts||0)?mc:ma;
 }
 function hex2rgb(h){ const m=/^#?([0-9a-f]{6})$/i.exec(String(h||'')); const n=m?parseInt(m[1],16):0xFF7A29; return [(n>>16)&255,(n>>8)&255,n&255]; }
 function ibanOk(s){
@@ -8247,13 +8264,13 @@ function invPack(){
   const pre=invPre(), map={}, pb=[], pu=[];
   Object.entries(INVN.map||{}).forEach(([id,v])=>{ const m=String(v).match(/^(.*)-(\d{4}-\d{5})$/); map[id]=(m&&m[1]===pre)?m[2]:v; });
   Object.entries(INVN.pay||{}).forEach(([id,v])=>(v==='bar'?pb:pu).push(Number(id)));
-  return {pre,n:INVN.n,map,cn:INVN.cn,m:INVN.m,pb,pu,lastPay:INVN.lastPay||null};
+  return {pre,n:INVN.n,map,cn:INVN.cn,m:INVN.m,md:INVN.md||{},pb,pu,lastPay:INVN.lastPay||null};
 }
 function invUnpack(q){
   q=q||{}; const pre=q.pre||invPre(), map={}, pay={};
   Object.entries(q.map||{}).forEach(([id,v])=>{ map[id]=/^\d{4}-\d{5}$/.test(v)?pre+'-'+v:v; });
   Object.assign(pay,q.pay||{}); (q.pb||[]).forEach(i=>pay[i]='bar'); (q.pu||[]).forEach(i=>pay[i]='ueberweisung');
-  return {n:q.n||{},map,cn:q.cn||{},m:q.m||{},pay,lastPay:q.lastPay||null};
+  return {n:q.n||{},map,cn:q.cn||{},m:q.m||{},md:q.md||{},pay,lastPay:q.lastPay||null};
 }
 const invCount=q=>Object.keys((q&&q.map)||{}).length;
 function invPersist(){
@@ -9761,25 +9778,70 @@ function cnPdf(b){
   const cl={...b,items:b.items.map(i=>({...i,stueck:-i.stueck})),total:-b.total,subtotal:-(b.subtotal||b.total),paid:true,vorauszahlung:0,discountType:null};
   buildInvoicePdf(cl,kOf(b),{nr:c.nr,date:c.date}).save(c.nr+'.pdf');
 }
-function mahnPdf(b){
-  const lvl=Math.min((mh()[b.id]||0)+1,3), T=['Zahlungserinnerung','1. Mahnung','Letzte Mahnung'][lvl-1];
-  const {jsPDF}=window.jspdf, d=new jsPDF({unit:'mm',format:'a4'}), s=invSender(), rec=invRecipient(b,kOf(b)), acc=hex2rgb(INV.farbe), L=22, R=190;
-  const t=(st,sz,c,x,y,txt,o)=>{ d.setFont('helvetica',st); d.setFontSize(sz); d.setTextColor(...c); d.text(txt,x,y,o); };
-  d.setFillColor(...acc.map(v=>Math.round(v+(255-v)*0.92))); d.rect(6,0,204,36,'F'); d.setFillColor(...acc); d.rect(0,0,6,297,'F');
-  t('bold',15,[24,26,31],L,22,s.name); t('normal',8.5,[116,121,130],L,27,[s.strasse,s.ortLine].filter(Boolean).join(' · '));
-  t('bold',11,[24,26,31],L,52,rec.name); rec.lines.slice(0,4).forEach((x,i)=>t('normal',10,[24,26,31],L,58+i*5,x));
-  t('normal',9,[116,121,130],R,52,invDate(today()),{align:'right'});
-  t('bold',22,[24,26,31],L,95,T);
-  const rest=restAmount(b), frist=invDate(invAddDays(today(),lvl===1?7:5));
-  const body=[`zu unserer Rechnung ${INVN.map[b.id]} vom ${invDate(b.date)} über ${pdfMoney(rest)} konnten wir bis heute keinen Zahlungseingang feststellen.`,
-    lvl===1?'Möglicherweise hat sich Ihre Zahlung mit diesem Schreiben überschnitten. Andernfalls bitten wir Sie, den offenen Betrag zu überweisen.':lvl===2?'Trotz unserer Zahlungserinnerung ist der Betrag nicht eingegangen. Wir bitten Sie, die Zahlung umgehend zu veranlassen.':'Dies ist unsere letzte Mahnung. Andernfalls behalten wir uns weitere Schritte vor.',
-    `Bitte überweisen Sie ${pdfMoney(rest)} bis spätestens ${frist}.`+(INV.iban?`\nIBAN ${ibanFmt(INV.iban)}${INV.bic?'  ·  BIC '+INV.bic:''}\nVerwendungszweck: ${INVN.map[b.id]}`:'')];
-  let y=108; t('normal',10,[24,26,31],L,y,'Sehr geehrte Damen und Herren,'); y+=8;
-  body.forEach(p=>{ const l=d.splitTextToSize(p,R-L); t('normal',10,[24,26,31],L,y,l); y+=l.length*5+4; });
-  t('normal',10,[24,26,31],L,y+4,'Freundliche Grüße'); t('bold',10,[24,26,31],L,y+10,s.name);
-  d.save(`${T.replace(/\W+/g,'-').toLowerCase()}-${INVN.map[b.id]}.pdf`);
-  mh()[b.id]=lvl; save();
+const NAMES={1:'Zahlungserinnerung',2:'1. Mahnung',3:'Letzte Mahnung'};
+const MDEF={
+ 1:{frist:7,spesen:0,text:'zu unserer Rechnung {rechnung} vom {datum} konnten wir bis heute keinen Zahlungseingang feststellen.\n\nMöglicherweise hat sich Ihre Zahlung mit diesem Schreiben überschnitten. In diesem Fall betrachten Sie es bitte als gegenstandslos. Andernfalls bitten wir Sie, den offenen Betrag bis spätestens {frist} zu überweisen.\n\nHaben Sie Fragen zur Rechnung, melden Sie sich gern bei uns. Vielen Dank!'},
+ 2:{frist:7,spesen:0,text:'trotz unserer Zahlungserinnerung vom {erinnerung} ist die Rechnung {rechnung} weiterhin offen.\n\nWir ersuchen Sie, den Betrag von {gesamt} umgehend, spätestens bis {frist}, auf das unten angeführte Konto zu überweisen.\n\nSollten Sie bereits gezahlt haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.'},
+ 3:{frist:5,spesen:0,text:'auf unsere Schreiben vom {erinnerung} und {mahnung} haben wir keine Zahlung erhalten.\n\nDies ist unsere letzte Mahnung. Wir fordern Sie auf, den Gesamtbetrag von {gesamt} bis spätestens {frist} zu überweisen.\n\nErfolgt bis dahin keine Zahlung, sehen wir uns gezwungen, weitere Schritte einzuleiten, zum Beispiel die Übergabe an ein Inkassobüro oder die gerichtliche Geltendmachung. Die dadurch entstehenden Kosten gehen zu Ihren Lasten.\n\nGibt es einen Grund für die Nichtzahlung, melden Sie sich bitte vor Ablauf der Frist bei uns.'}};
+const mget=l=>Object.assign({},MDEF[l],(MT.t&&MT.t[l])||{});
+function mahnBuild(c){
+  const {jsPDF}=window.jspdf, d=new jsPDF({unit:'mm',format:'a4'}), s=invSender(), acc=hex2rgb(INV.farbe), ink=[24,26,31], grey=[116,121,130], L=22, R=190, H=297;
+  const tint=acc.map(v=>Math.round(v+(255-v)*0.92)), light=[228,230,234], T=c.tpl, sp=Math.max(0,Number(T.spesen)||0), gesamt=c.rest+sp, frist=invDate(invAddDays(today(),Number(T.frist)||0));
+  const V={kunde:c.rec.name,rechnung:c.nr,datum:invDate(c.date),faellig:invDate(c.due),betrag:pdfMoney(c.rest),spesen:pdfMoney(sp),gesamt:pdfMoney(gesamt),frist,firma:s.name,erinnerung:c.prev[0]?invDate(c.prev[0]):'früher',mahnung:c.prev[1]?invDate(c.prev[1]):'früher'};
+  const fill=t=>String(t||'').replace(/\{(\w+)\}/g,(m,k)=>V[k]!=null?V[k]:m);
+  const t=(st,sz,col,x,y,txt,o)=>{ d.setFont('helvetica',st); d.setFontSize(sz); d.setTextColor(...col); d.text(txt,x,y,o); };
+  const page=()=>{ d.setFillColor(...tint); d.rect(6,0,204,36,'F'); d.setFillColor(...acc); d.rect(0,0,6,H,'F'); };
+  page();
+  t('bold',15,ink,L,19,s.name); t('normal',8.5,grey,L,25,[s.strasse,s.ortLine,s.telefon?'Tel. '+s.telefon:'',s.email].filter(Boolean).join('  ·  '));
+  t('normal',9,grey,R,52,invDate(today()),{align:'right'});
+  t('bold',11,ink,L,52,c.rec.name); c.rec.lines.slice(0,4).forEach((x,i)=>t('normal',10,ink,L,58+i*5,x));
+  t('bold',24,acc,L,92,NAMES[c.lvl]); t('normal',10,grey,L,99,`Rechnung ${c.nr} vom ${invDate(c.date)}`);
+  let y=112; t('normal',10,ink,L,y,'Sehr geehrte Damen und Herren,'); y+=8;
+  fill(T.text).split(/\n{2,}/).forEach(p=>{ const l=d.splitTextToSize(p.trim(),R-L); if(y+l.length*5>230){ d.addPage(); page(); y=48; } t('normal',10,ink,L,y,l); y+=l.length*5+4; });
+  const rows=[['Rechnungsnummer',c.nr],['Rechnungsdatum',invDate(c.date)],['Fällig seit',invDate(c.due)],['Offener Betrag',pdfMoney(c.rest)]];
+  if(sp>0) rows.push(['Mahnspesen',pdfMoney(sp)],['Gesamtforderung',pdfMoney(gesamt)]); rows.push(['Zahlungsfrist bis',frist]);
+  const need=rows.length*7.4+(INV.iban?34:10)+36; if(y+need>H-20){ d.addPage(); page(); y=48; }
+  y+=2; rows.forEach(([a,b],i)=>{ const yy=y+i*7.4; d.setFillColor(246,247,249); d.rect(L,yy,52,7.4,'F'); t('bold',9,ink,L+3,yy+5,a); t(i===rows.length-1||a==='Gesamtforderung'||a==='Offener Betrag'&&sp===0?'bold':'normal',9.5,ink,L+56,yy+5,b); d.setDrawColor(...light); d.setLineWidth(0.2); d.line(L,yy+7.4,R,yy+7.4); });
+  y+=rows.length*7.4+8;
+  if(INV.iban){ d.setFillColor(...tint); d.roundedRect(L,y,R-L,26,3,3,'F'); d.setFillColor(...acc); d.roundedRect(L,y,2.4,26,1.2,1.2,'F');
+    t('bold',9.5,acc,L+7,y+8,'Bitte überweisen Sie auf folgendes Konto'); t('normal',9.5,ink,L+7,y+15,`IBAN ${ibanFmt(INV.iban)}${INV.bic?'     BIC '+INV.bic:''}`); t('normal',9.5,ink,L+7,y+21,`${INV.bank?INV.bank+'     ':''}Verwendungszweck: ${c.nr}`); y+=34; }
+  t('normal',10,ink,L,y+2,'Freundliche Grüße'); t('bold',10,ink,L,y+12,s.name);
+  const n=d.internal.getNumberOfPages(); for(let i=1;i<=n;i++){ d.setPage(i); d.setDrawColor(...light); d.setLineWidth(0.3); d.line(L,H-18,R,H-18); t('normal',7.5,grey,L,H-13,[s.name,s.uid?'UID '+s.uid:'',s.iban?'IBAN '+ibanFmt(s.iban):''].filter(Boolean).join('  ·  ')); if(n>1) t('normal',7.5,grey,R,H-13,`Seite ${i} von ${n}`,{align:'right'}); }
+  return d;
 }
+function mahnPdf(b){
+  const lvl=Math.min((mh()[b.id]||0)+1,3), md=INVN.md||(INVN.md={}), prev=md[b.id]||[];
+  const d=mahnBuild({lvl,tpl:mget(lvl),rec:invRecipient(b,kOf(b)),nr:INVN.map[b.id],date:b.date,due:dueOf(b),rest:restAmount(b),prev});
+  d.save(`${NAMES[lvl].replace(/\W+/g,'-').toLowerCase()}-${INVN.map[b.id]}.pdf`);
+  mh()[b.id]=lvl; md[b.id]=[...prev,today()].slice(0,3); save();
+}
+/* Editor für die Mahnschreiben */
+let ed={}, edL=1, edBox=null;
+const CHIPS=[['kunde','Kunde'],['rechnung','Rechnungsnr.'],['datum','Rechnungsdatum'],['faellig','Fällig seit'],['betrag','Offener Betrag'],['spesen','Mahnspesen'],['gesamt','Gesamtforderung'],['frist','Zahlungsfrist'],['erinnerung','Datum Erinnerung'],['mahnung','Datum 1. Mahnung'],['firma','Meine Firma']];
+function edCapture(){ if(!edBox) return; const ta=edBox.querySelector('textarea'); if(!ta) return; ed[edL]={text:ta.value,frist:Math.min(Math.max(parseInt(edBox.querySelector('#mt-frist').value,10)||0,0),90),spesen:Math.max(parseFloat(String(edBox.querySelector('#mt-spesen').value).replace(',','.'))||0,0)}; }
+function edRender(){
+  const t=ed[edL];
+  edBox.querySelector('.mt-body').innerHTML=`<div class="mt-tabs">${[1,2,3].map(i=>`<button class="${i===edL?'on':''}" onclick="acctMtTab(${i})">${i}  ${NAMES[i]}</button>`).join('')}</div>
+  <label class="mt-l">Text des Schreibens <small>Leerzeile = neuer Absatz. Die Anrede und die Tabelle mit Rechnungsdaten fügt die App automatisch ein.</small></label>
+  <textarea rows="12" spellcheck="true">${E(t.text)}</textarea>
+  <div class="mt-chips"><small>Platzhalter einfügen:</small>${CHIPS.map(([k,l])=>`<button type="button" onclick="acctMtIns('${k}')">${l}</button>`).join('')}</div>
+  <div class="mt-row"><div><label class="mt-l" for="mt-frist">Zahlungsfrist (Tage ab heute)</label><input id="mt-frist" type="number" min="0" max="90" value="${t.frist}"></div><div><label class="mt-l" for="mt-spesen">Mahnspesen in € (0 = keine)</label><input id="mt-spesen" type="number" min="0" step="0.5" value="${t.spesen}"></div></div>
+  <p class="mt-note">Ob du Mahnspesen oder Verzugszinsen verlangen darfst, hängt von Vertrag und Kundenart ab. Das ist keine Rechtsberatung.</p>`;
+}
+window.acctMtTab=i=>{ edCapture(); edL=i; edRender(); };
+window.acctMtIns=k=>{ const ta=edBox.querySelector('textarea'), a=ta.selectionStart, z=ta.selectionEnd; ta.setRangeText('{'+k+'}',a,z,'end'); ta.focus(); };
+window.acctMtReset=()=>{ if(!confirm('Diese Stufe auf den Standardtext zurücksetzen?')) return; ed[edL]=Object.assign({},MDEF[edL]); edRender(); };
+window.acctMtPreview=()=>{ edCapture(); try{ mahnBuild({lvl:edL,tpl:ed[edL],rec:{name:'Max Mustermann',lines:['Musterweg 1','2620 Neunkirchen']},nr:INVN.map&&Object.values(INVN.map)[0]||'RE-2026-00001',date:'2026-10-01',due:'2026-10-15',rest:120,prev:['2026-10-20','2026-11-03']}).save('vorschau-'+NAMES[edL].replace(/\W+/g,'-').toLowerCase()+'.pdf'); }catch(e){ showToast('Vorschau konnte nicht erstellt werden.','⚠'); } };
+window.acctMtSave=()=>{ edCapture(); const t={}; [1,2,3].forEach(l=>{ const a=ed[l], d=MDEF[l]; if(a.text!==d.text||Number(a.frist)!==d.frist||Number(a.spesen)!==d.spesen) t[l]=a; });
+  MT={ts:Date.now(),t}; const j=JSON.stringify(MT);
+  try{ localStorage.setItem('nf_mahn_'+currentUserId,j); }catch(e){}
+  if(j.length<=3500){ try{ sb.auth.updateUser({data:{mahn:MT}}).catch(()=>{}); }catch(e){} showToast('Mahnschreiben gespeichert. ✓'); }
+  else showToast('Gespeichert, aber nur auf diesem Gerät (Texte sehr lang).','⚠');
+  acctMtClose(); };
+window.acctMtClose=()=>edBox&&edBox.classList.remove('open');
+window.acctMtOpen=()=>{ ed={1:mget(1),2:mget(2),3:mget(3)}; edL=1;
+  if(!edBox){ edBox=document.createElement('div'); edBox.id='mt-ed'; edBox.innerHTML='<div class="mt-box" role="dialog" aria-label="Mahnschreiben bearbeiten"><div class="mt-head"><div><small>Vorlagen</small><h3>Mahnschreiben bearbeiten</h3></div><button class="btn btn-ghost" onclick="acctMtClose()">✕</button></div><div class="mt-body"></div><div class="mt-foot"><button class="btn btn-ghost" onclick="acctMtReset()">Standard wiederherstellen</button><span></span><button class="btn btn-ghost" onclick="acctMtPreview()">Vorschau (PDF)</button><button class="btn btn-primary" onclick="acctMtSave()">Speichern</button></div></div>'; document.body.appendChild(edBox); edBox.addEventListener('mousedown',e=>{ if(e.target===edBox) acctMtClose(); }); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&edBox.classList.contains('open')) acctMtClose(); }); }
+  edRender(); edBox.classList.add('open'); };
 function csv(){
   const rows=[['Rechnungsnr','Datum','Kunde','Brutto','Status','Gutschrift']];
   archiv().forEach(b=>rows.push([INVN.map[b.id],b.date,cust(b),Number(b.total).toFixed(2).replace('.',','),cn()[b.id]?'storniert':b.paid?'bezahlt':'offen',cn()[b.id]?cn()[b.id].nr:'']));
@@ -9819,9 +9881,9 @@ function vArchiv(){
 }
 function vMahn(){
   const l=sales().filter(overdue).sort((a,b)=>daysLate(b)-daysLate(a));
-  if(!l.length) return '<div class="ac-empty"><span>🎉</span><b>Alles pünktlich bezahlt</b><small>Es gibt keine überfälligen Rechnungen.</small></div>';
+  if(!l.length) return '<div class="ac-empty"><span>🎉</span><b>Alles pünktlich bezahlt</b><small>Es gibt keine überfälligen Rechnungen.</small><button class="btn btn-ghost" style="margin-top:10px" onclick="acctMtOpen()">✎ Mahnschreiben bearbeiten</button></div>';
   const sum=l.reduce((s,b)=>s+restAmount(b),0), NX=['Zahlungserinnerung','1. Mahnung','Letzte Mahnung','Letzte Mahnung'];
-  return `<p class="ac-lead"><b>${plural(l.length,'Rechnung','Rechnungen')}</b> überfällig · zusammen <b>${E(pdfMoney(sum))}</b></p><div class="ac-mg">`+l.map(b=>{ const n=mh()[b.id]||0, id=JSON.stringify(b.id);
+  return `<div class="ac-lead-row"><p class="ac-lead"><b>${plural(l.length,'Rechnung','Rechnungen')}</b> überfällig · zusammen <b>${E(pdfMoney(sum))}</b></p><button class="btn btn-ghost" onclick="acctMtOpen()">✎ Mahnschreiben bearbeiten</button></div><div class="ac-mg">`+l.map(b=>{ const n=mh()[b.id]||0, id=JSON.stringify(b.id);
     return `<div class="ac-mc"><div class="h"><b>${E(cust(b))}</b><span>${E(INVN.map[b.id])}</span></div><div class="v">${E(pdfMoney(restAmount(b)))}</div><small>${plural(daysLate(b),'Tag','Tage')} überfällig · fällig ${E(invDate(dueOf(b)))}</small><div class="st">${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}<small>${n?['Erinnert','1× gemahnt','Letzte Mahnung gesendet'][Math.min(n,3)-1]:'Noch keine Mahnung'}</small></div><button class="btn btn-primary" onclick="acctMahn(${id})">${NX[n]} erstellen</button></div>`; }).join('')+'</div>';
 }
 function vUmsatz(){
