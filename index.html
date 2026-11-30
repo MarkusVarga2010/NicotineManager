@@ -10191,5 +10191,266 @@ try{ matchMedia('(prefers-color-scheme: light)').addEventListener('change',apply
 applyLook();
 })();
 </script>
+   /* ══════════════════════════════════════════════════════════════
+   NicoFlow · Erweiterungen v22.2.0
+   Einfügen: in index.html als eigener <script>…</script>-Block
+   ganz am Ende, direkt vor </body> (nach dem Design-Studio-Script).
+   Arbeitet rein additiv über bestehende Funktionen – keine neue
+   Supabase-Tabelle nötig. Einstellungen liegen pro Konto im localStorage.
+   ══════════════════════════════════════════════════════════════ */
+   <script>
+(function(){
+'use strict';
+
+/* ── Helfer ─────────────────────────────────────────────────── */
+const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(k+'_'+currentUserId); return v==null?d:JSON.parse(v); }catch(e){ return d; } };
+const lsSet=(k,v)=>{ try{ localStorage.setItem(k+'_'+currentUserId,JSON.stringify(v)); }catch(e){} };
+const isSeller=()=>['user','special'].includes(currentRole());
+const mySales=()=>S.bestellungen.filter(b=>!(b.fuerLieferant&&b.userId===currentUserId));
+const nameOf=b=>{ if(b.fuerLieferant) return usernameOf(b.userId); const k=S.kunden.find(x=>x.id===b.kId); return k?`${k.vorname} ${k.nachname}`:'Kunde'; };
+const prodsOf=b=>(b.items||[]).map(it=>`${prodLabel(it)} x${it.stueck}`).join(', ');
+const costOf=b=>(b.items||[]).reduce((s,it)=>s+((it.ek!=null?it.ek:((S.einkauf||{})[it.prod]||0))*(it.stueck||0)),0);
+const sameDay=v=>v&&new Date(v).toDateString()===new Date().toDateString();
+
+/* ── 1) Kennzahlen nach Zeitraum + Tagesabschluss-PDF ───────── */
+function periodStats(){
+  const now=new Date(), sod=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const ranges=[['Heute',sod],['7 Tage',new Date(sod.getTime()-6*864e5)],['Monat',new Date(now.getFullYear(),now.getMonth(),1)],['Jahr',new Date(now.getFullYear(),0,1)]];
+  const paid=mySales().filter(b=>b.paid&&b.paidAt);
+  return ranges.map(([l,from])=>{
+    const list=paid.filter(b=>new Date(b.paidAt)>=from);
+    const rev=list.reduce((s,b)=>s+displayTotal(b),0);
+    const gain=list.reduce((s,b)=>s+(displayTotal(b)-costOf(b)),0);
+    return {l,n:list.length,rev,gain};
+  });
+}
+function renderPeriodCard(){
+  const anchor=document.getElementById('d-stats-card'); if(!anchor||!isSeller()) return;
+  let card=document.getElementById('d-period-card');
+  if(!card){
+    card=document.createElement('div'); card.className='card'; card.id='d-period-card';
+    card.innerHTML='<div class="card-head"><h3>📅 Zeiträume</h3><button class="btn btn-ghost btn-sm" onclick="nfTagesabschluss()">⭳ Tagesabschluss (PDF)</button></div><div id="d-period-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:16px 20px"></div>';
+    anchor.insertAdjacentElement('beforebegin',card);
+  }
+  document.getElementById('d-period-body').innerHTML=periodStats().map(p=>{
+    const marge=p.rev>0?Math.round(p.gain/p.rev*100):null;
+    return `<div style="border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;background:var(--paper3)">
+      <div class="sc-lab">${p.l}</div>
+      <div class="sc-v mono" style="font-size:20px">${fmt(p.rev)}</div>
+      <div class="sc-sub" style="color:${p.gain>=0?'var(--success-deep)':'var(--rust)'}">Gewinn ${fmt(p.gain)}${marge!=null?' · '+marge+' %':''}</div>
+      <div class="sc-sub">${p.n} bezahlte Bestellung${p.n===1?'':'en'}</div></div>`;
+  }).join('');
+}
+window.nfTagesabschluss=function(){
+  if(!window.jspdf){ showToast('PDF-Modul konnte nicht geladen werden.','⚠'); return; }
+  const paid=mySales().filter(b=>b.paid&&sameDay(b.paidAt));
+  const handed=mySales().filter(b=>b.delivered&&sameDay(b.deliveredAt));
+  if(!paid.length&&!handed.length){ showToast('Heute noch keine Zahlungen oder Übergaben.','⚠'); return; }
+  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'a4'}), s=invSender(), m=16, W=210;
+  const acc=hex2rgb(INV.farbe);
+  doc.setFillColor(...acc); doc.rect(0,0,W,3,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.setTextColor(24,26,31); doc.text('Tagesabschluss',m,18);
+  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(110,110,110);
+  doc.text(`${s.name} · ${new Date().toLocaleDateString('de-AT',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}`,m,25);
+  const rev=paid.reduce((a,b)=>a+displayTotal(b),0), gain=paid.reduce((a,b)=>a+displayTotal(b)-costOf(b),0);
+  doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(24,26,31);
+  doc.text(`Umsatz ${pdfMoney(rev)}   ·   Gewinn ${pdfMoney(gain)}   ·   ${paid.length} bezahlt   ·   ${handed.length} übergeben`,m,34);
+  let y=40;
+  const tbl=(title,list,col)=>{
+    if(!list.length) return;
+    doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(24,26,31); doc.text(title,m,y+4);
+    doc.autoTable({ startY:y+7, margin:{left:m,right:m}, head:[['Nr.','Kunde','Produkte',col]],
+      body:list.map(b=>['#'+String(b.id).padStart(5,'0'),nameOf(b),prodsOf(b),pdfMoney(displayTotal(b))]),
+      styles:{font:'helvetica',fontSize:9,cellPadding:2.6}, headStyles:{fillColor:[235,235,235],textColor:[60,60,60]},
+      columnStyles:{3:{halign:'right',fontStyle:'bold'}}, alternateRowStyles:{fillColor:[248,248,248]} });
+    y=doc.lastAutoTable.finalY+10;
+  };
+  tbl('Heute bezahlt',paid,'Betrag'); tbl('Heute übergeben',handed,'Wert');
+  const open=mySales().filter(b=>!b.paid).reduce((a,b)=>a+restAmount(b),0);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(120,120,120);
+  doc.text(`Offene Forderungen insgesamt: ${pdfMoney(open)} · erstellt mit NicoFlow am ${new Date().toLocaleString('de-AT')}`,m,285);
+  doc.save('tagesabschluss-'+today()+'.pdf'); showToast('Tagesabschluss wird heruntergeladen. ⭳');
+};
+
+/* ── 2) Lager: Reichweite & Bestellvorschlag ────────────────── */
+function renderForecast(){
+  const anchor=document.getElementById('lager-manuell-groups'); if(!anchor) return;
+  let card=document.getElementById('lager-forecast');
+  if(lagerManuellTableMissing||!isSeller()){ if(card) card.style.display='none'; return; }
+  if(!card){
+    card=document.createElement('div'); card.className='card'; card.id='lager-forecast';
+    card.innerHTML='<div class="card-head"><h3>🔮 Reichweite &amp; Bestellvorschlag</h3><span class="ps" style="margin:0">Basis: Verkäufe + Eigenverbrauch der letzten 30 Tage</span></div><div class="tbl-wrap"><table><thead><tr><th>Produkt</th><th>Bestand</th><th>Ø/Tag</th><th>Reicht noch</th><th>Vorschlag (14 T)</th></tr></thead><tbody id="lager-forecast-body"></tbody></table></div>';
+    anchor.insertAdjacentElement('beforebegin',card);
+  }
+  card.style.display='';
+  const from=new Date(Date.now()-30*864e5), sold={};
+  mySales().forEach(b=>{ if(new Date(b.date)>=from) (b.items||[]).forEach(it=>{ sold[it.prod]=(sold[it.prod]||0)+(it.stueck||0); }); });
+  (S.eigenverbrauch||[]).forEach(e=>{ if(new Date(e.erfasstAm)>=from) sold[e.produkt]=(sold[e.produkt]||0)+e.menge; });
+  document.getElementById('lager-forecast-body').innerHTML=PRODUCTS.map(p=>{
+    const entry=S.lagerManuell[p.id], bestand=entry?entry.menge:null, avg=(sold[p.id]||0)/30;
+    let reach='—', hint='', col='var(--ink-faint)';
+    if(bestand==null) hint='Bestand nicht erfasst';
+    else if(avg===0) reach='∞';
+    else { const d=bestand/avg; reach=d<1?'< 1 Tag':Math.round(d)+' Tage'; col=d<=7?'var(--rust)':d<=14?'var(--amber)':'var(--success)'; }
+    const need=bestand!=null&&avg>0?Math.max(0,Math.ceil(avg*14-bestand)):null;
+    return `<tr><td style="font-weight:600">${p.icon} ${escapeHtml(p.name)}</td><td class="mono">${bestand==null?'—':bestand}</td><td class="mono">${avg?avg.toFixed(1).replace('.',','):'0'}</td><td class="mono" style="font-weight:700;color:${col}">${reach}${hint?` <span class="ps" style="margin:0">${hint}</span>`:''}</td><td class="mono">${need==null?'—':(need>0?'+ '+need+' Stk.':'ausreichend')}</td></tr>`;
+  }).join('');
+}
+
+/* ── 3) Auto-Lagerbuchung bei Übergabe (optional) ───────────── */
+const _setDelivered=window.setDelivered;
+window.setDelivered=async function(id,newVal){
+  const b=S.bestellungen.find(x=>x.id===id), was=b?b.delivered:null;
+  const r=await _setDelivered.apply(this,arguments);
+  try{
+    if(b&&was!==null&&b.delivered!==was&&lsGet('nf_autolager',false)&&!lagerManuellTableMissing){
+      const incoming=b.fuerLieferant&&b.userId===currentUserId;       // eigener Einkauf: Ware kommt rein
+      const sign=(incoming?1:-1)*(b.delivered?1:-1);
+      const per={}; (b.items||[]).forEach(it=>{ per[it.prod]=(per[it.prod]||0)+(it.stueck||0); });
+      for(const [p,q] of Object.entries(per)) await adjustLagerbestand(p,sign*q);
+      renderLagerbestand(); renderDashboard();
+      showToast(`Lagerbestand ${sign>0?'erhöht':'reduziert'} (${Object.keys(per).length} Produkt${Object.keys(per).length===1?'':'e'}).`,'📦');
+    }
+  }catch(e){ console.warn('Auto-Lager',e); }
+  return r;
+};
+
+/* ── 4) Alterskontrolle (18+) bei der Übergabe ──────────────── */
+const _openCardScan=window.openCardScan;
+window.openCardScan=async function(ids,mode,onDone){
+  window.__age18=false;
+  if(lsGet('nf_age18',true)){
+    const ok=await confirmDialog('Hast du die Volljährigkeit (18+) der übernehmenden Person per Ausweis geprüft?',{title:'Alterskontrolle',confirmText:'Ja, 18+ geprüft',cancelText:'Abbrechen',danger:false});
+    if(!ok) return;
+    window.__age18=true;
+  }
+  return _openCardScan.call(this,ids,mode,onDone);
+};
+const _finish=window.finishCardHandover;
+window.finishCardHandover=function(note){
+  if(window.__age18){ note=String(note||'')+' · Alter 18+ geprüft'; window.__age18=false; }
+  return _finish.call(this,note);
+};
+
+/* ── 5) Doppelte Kunden vermeiden ───────────────────────────── */
+const _addKunde=window.addKunde;
+window.addKunde=async function(){
+  const v=(document.getElementById('nk-vorname')?.value||'').trim().toLowerCase(), n=(document.getElementById('nk-nachname')?.value||'').trim().toLowerCase();
+  if(v&&n&&S.kunden.some(k=>k.userId===currentUserId&&String(k.vorname).trim().toLowerCase()===v&&String(k.nachname).trim().toLowerCase()===n)){
+    const ok=await confirmDialog('Es gibt bereits einen Kunden mit diesem Namen. Trotzdem einen weiteren anlegen?',{title:'Kunde existiert schon',confirmText:'Trotzdem anlegen',danger:false});
+    if(!ok) return;
+  }
+  return _addKunde.apply(this,arguments);
+};
+
+/* ── 6) Kundendetail: Zahlungserinnerung für alle offenen Posten */
+window.nfKdRemind=function(){
+  const k=S.kunden.find(x=>x.id===currentKdId); if(!k) return;
+  const open=S.bestellungen.filter(b=>b.kId===k.id&&!b.paid).sort((a,b)=>a.id-b.id);
+  if(!open.length){ showToast('Keine offenen Beträge.','ℹ'); return; }
+  const sum=open.reduce((s,b)=>s+restAmount(b),0);
+  const lines=open.map(b=>`• #${String(b.id).padStart(5,'0')} vom ${fmtDate(b.date)}: ${fmt(restAmount(b))}`).join('\n');
+  shareViaBestMethod(`Hallo ${k.vorname}, kurze Erinnerung: aktuell ${open.length===1?'ist 1 Bestellung':'sind '+open.length+' Bestellungen'} offen (zusammen ${fmt(sum)}):\n${lines}\nDanke dir!`);
+};
+const _switchKd=window.switchKdTab;
+window.switchKdTab=function(tab){
+  const r=_switchKd.apply(this,arguments);
+  if(tab==='infos'){
+    const p=document.getElementById('kd-panel-infos');
+    if(p&&!document.getElementById('kd-remind-btn')) p.insertAdjacentHTML('beforeend','<button class="btn btn-ghost btn-sm" id="kd-remind-btn" style="margin-top:14px;width:100%;justify-content:center" onclick="nfKdRemind()">📲 Alle offenen Beträge erinnern</button>');
+  }
+  return r;
+};
+
+/* ── 7) CSV-Exporte, Backup-Erinnerung, Papierkorb leeren ───── */
+const stampBackup=()=>lsSet('nf_lastbackup',Date.now());
+function dlCsv(name,rows){
+  const csv=rows.map(r=>r.map(csvEscape).join(';')).join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000); stampBackup(); showToast('CSV heruntergeladen. ⭳');
+}
+window.nfCsvKunden=()=>{
+  const rows=[['ID','Vorname','Nachname','Bestellungen','Offener Betrag']];
+  S.kunden.filter(k=>k.userId===currentUserId).forEach(k=>{ const o=S.bestellungen.filter(b=>b.kId===k.id); rows.push([k.id,k.vorname,k.nachname,o.length,fmt(o.filter(b=>!b.paid).reduce((s,b)=>s+restAmount(b),0))]); });
+  dlCsv('kunden-'+today()+'.csv',rows);
+};
+window.nfCsvEigen=()=>{
+  const rows=[['Datum','Produkt','Variante','Menge','Notiz']];
+  (S.eigenverbrauch||[]).forEach(e=>rows.push([fmtDate(e.erfasstAm),PROD_MAP[e.produkt]?.name||e.produkt,e.varianteName||'',e.menge,e.notiz||'']));
+  dlCsv('eigenverbrauch-'+today()+'.csv',rows);
+};
+window.nfCsvSchulden=()=>{
+  const rows=[['Gläubiger','Betrag','Notiz','Status','Erfasst am']];
+  (S.schulden||[]).forEach(x=>rows.push([x.glaeubiger,fmt(x.betrag),x.notiz||'',x.bezahlt?'bezahlt':'offen',fmtDate(x.createdAt)]));
+  dlCsv('sonstige-schulden-'+today()+'.csv',rows);
+};
+const _exportData=window.exportData;
+window.exportData=function(){ const r=_exportData.apply(this,arguments); stampBackup(); return r; };
+window.nfPurgeTrash=async function(){
+  if(!S.trash.length){ showToast('Der Papierkorb ist bereits leer.','ℹ'); return; }
+  if(!(await confirmDialog(`${S.trash.length} Bestellung${S.trash.length===1?'':'en'} werden endgültig entfernt. Das lässt sich nicht rückgängig machen.`,{title:'Papierkorb leeren?',confirmText:'Endgültig löschen'}))) return;
+  for(const part of chunk(S.trash.map(b=>b.id),100)){
+    const {error}=await sb.from('bestellungen').delete().in('id',part);
+    if(error){ showToast(dbErrorMsg(error,'Löschen fehlgeschlagen.'),'⚠'); return; }
+  }
+  S.trash=[]; renderTrash(); showToast('Papierkorb geleert. 🗑');
+};
+let _backupHinted=false;
+function backupHint(){
+  if(_backupHinted||!isSeller()||S.bestellungen.length<20) return; _backupHinted=true;
+  const last=lsGet('nf_lastbackup',0), days=last?Math.floor((Date.now()-last)/864e5):null;
+  if(days===null||days>=30) setTimeout(()=>showToast(days===null?'Tipp: Du hast noch kein Backup erstellt (Einstellungen → Daten & Backup).':`Letztes Backup vor ${days} Tagen — Zeit für ein neues.`,'💾'),2500);
+}
+
+/* ── 8) Einstellungen: Karte „Arbeitsabläufe“ + Zusatzknöpfe ── */
+function buildSettings(){
+  const about=document.getElementById('set-card-about'); if(!about) return;
+  let card=document.getElementById('set-card-workflow');
+  if(!card){
+    card=document.createElement('div'); card.className='set-card sg full'; card.id='set-card-workflow'; card.style.marginBottom='16px';
+    card.innerHTML=`<div class="sch"><div class="sch-ic">⚙</div><div><h3>Arbeitsabläufe</h3><p>Gelten für dein Konto auf diesem Gerät</p></div></div><div class="scb">
+      <div class="sr"><div><div class="sr-label">Alterskontrolle (18+) bei Übergabe</div><div class="sr-sub">Vor jeder Übergabe wird bestätigt, dass der Ausweis geprüft wurde; wird in der Bestellnotiz vermerkt.</div></div><label class="toggle"><input type="checkbox" id="wf-age"><div class="tt"></div></label></div>
+      <div class="sr"><div><div class="sr-label">Lager bei Übergabe automatisch buchen</div><div class="sr-sub">Verkäufe reduzieren den Bestand, angekommene Lieferungen erhöhen ihn. Beim Zurücksetzen der Übergabe wird zurückgebucht.</div></div><label class="toggle"><input type="checkbox" id="wf-lager"><div class="tt"></div></label></div>
+      <div class="sr" style="border-bottom:none"><div><div class="sr-label">Tastenkürzel</div><div class="sr-sub"><b>N</b> neue Bestellung · <b>/</b> Suche · <b>Strg K</b> Schnellsuche</div></div></div></div>`;
+    about.insertAdjacentElement('beforebegin',card);
+    card.querySelector('#wf-age').onchange=e=>lsSet('nf_age18',e.target.checked);
+    card.querySelector('#wf-lager').onchange=e=>{ lsSet('nf_autolager',e.target.checked); showToast(e.target.checked?'Lager wird ab jetzt automatisch gebucht.':'Automatische Lagerbuchung aus.','📦'); };
+  }
+  card.style.display=isSeller()?'':'none';
+  card.querySelector('#wf-age').checked=lsGet('nf_age18',true);
+  card.querySelector('#wf-lager').checked=lsGet('nf_autolager',false);
+  const bk=document.querySelector('#set-card-backup .scb');
+  if(bk&&!document.getElementById('nf-csv-row')) bk.insertAdjacentHTML('afterbegin','<div class="sr" id="nf-csv-row" style="flex-wrap:wrap;gap:8px"><div><div class="sr-label">Tabellen-Export (CSV)</div><div class="sr-sub">Für Excel und Steuerberater</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" onclick="nfCsvKunden()">Kunden</button><button class="btn btn-ghost btn-sm" onclick="nfCsvEigen()">Eigenverbrauch</button><button class="btn btn-ghost btn-sm" onclick="nfCsvSchulden()">Schulden</button></div></div>');
+  const tr=document.querySelector('#set-card-trash .scb');
+  if(tr&&!document.getElementById('nf-purge-btn')) tr.insertAdjacentHTML('afterbegin','<div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn btn-danger btn-sm" id="nf-purge-btn" onclick="nfPurgeTrash()">🗑 Papierkorb leeren</button></div>');
+}
+
+/* ── Einhängen in bestehende Render-Funktionen ──────────────── */
+const _rd=window.renderDashboard;
+window.renderDashboard=function(){ const r=_rd.apply(this,arguments); try{ renderPeriodCard(); backupHint(); }catch(e){ console.warn(e); } return r; };
+const _rl=window.renderLagerbestand;
+window.renderLagerbestand=function(){ const r=_rl.apply(this,arguments); try{ renderForecast(); }catch(e){ console.warn(e); } return r; };
+const _rs=window.renderSettings;
+window.renderSettings=function(){ const r=_rs.apply(this,arguments); try{ buildSettings(); }catch(e){ console.warn(e); } return r; };
+
+/* ── Tastenkürzel ───────────────────────────────────────────── */
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||!currentUserId) return;
+  const t=e.target, typing=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable);
+  if(typing||document.querySelector('.modal-bg.show,#palette,#acct.open,#mt-ed.open,#payq')) return;
+  if(e.key==='n'&&isSeller()){ e.preventDefault(); openModal('bestellung'); }
+  else if(e.key==='/'){ const el=document.querySelector('.page.active input[type=search]'); if(el){ e.preventDefault(); el.focus(); } }
+});
+
+/* ── „Was ist neu“ ──────────────────────────────────────────── */
+WHATS_NEW['22.2.0']=[
+  'Neu auf der Übersicht: Kennzahlen für Heute, 7 Tage, Monat und Jahr (Umsatz, Gewinn, Marge) und ein Tagesabschluss als PDF.',
+  'Neu im Lager: Reichweite pro Produkt und ein Bestellvorschlag für die nächsten 14 Tage. Optional bucht das Lager bei Übergabe automatisch (Einstellungen → Arbeitsabläufe).',
+  'Neu bei der Übergabe: Alterskontrolle (18+) mit Vermerk in der Bestellnotiz.',
+  'Weitere Verbesserungen: Warnung bei doppelten Kunden, Sammel-Erinnerung für alle offenen Beträge eines Kunden, CSV-Export für Kunden, Eigenverbrauch und Schulden, Papierkorb leeren, Backup-Erinnerung und Tastenkürzel (N, /).'
+];
+})();
+      <script/>
 </body>
 </html>
