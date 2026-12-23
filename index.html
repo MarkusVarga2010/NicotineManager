@@ -2491,6 +2491,8 @@ create policy "eigene produkte aendern" on eigene_produkte
           <input id="ep-ek" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Einkauf €" aria-label="Einkaufspreis" style="flex:1;min-width:0"/>
           <input id="ep-vk" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Verkauf €" aria-label="Verkaufspreis" style="flex:1;min-width:0"/>
         </div>
+        <label class="fl" for="ep-img" style="margin-top:10px">📷 Foto (optional)</label>
+        <input type="file" id="ep-img" accept="image/*"/>
         <button class="btn btn-primary btn-sm" id="ep-add" style="margin-top:10px" onclick="addProduct()">＋ Produkt hinzufügen</button>
       </div>
       <div class="pg" id="price-grid"></div>
@@ -3752,7 +3754,7 @@ let eigeneProdukteTableMissing = false;
 function cleanText(t){ return String(t||'').replace(/[<>"'`&\\]/g,'').trim(); }
 function mapProdukt(r){
   const label = VARIANT_PLURAL[r.variant_label] ? r.variant_label : null;
-  return { id:r.id, name:cleanText(r.name), icon:cleanText(r.icon)||'📦', userId:r.user_id, custom:true, deleted:!!r.geloescht,
+  return { id:r.id, name:cleanText(r.name), icon:cleanText(r.icon)||'📦', userId:r.user_id, custom:true, deleted:!!r.geloescht, bildUrl:r.bild_url||null,
     ...(label ? {variantLabel:label, variantLabelPlural:VARIANT_PLURAL[label], variantExample:'Name', imgContext:cleanText(r.name)} : {}) };
 }
 // PRODUCTS = auswählbare Produkte (eingebaute + eigene + die des Lieferanten; Besteller: alle).
@@ -4824,7 +4826,7 @@ function renderBsShop(){
     const inCart=bsCart.filter(l=>l.prod===p.id).reduce((n,l)=>n+l.stueck,0);
     const k=keep[p.id]||{};
     return `<div class="shop-card">
-      <div class="shop-tile">${p.icon}${inCart?`<span class="shop-incart">🛒 ${inCart}</span>`:''}</div>
+      <div class="shop-tile">${p.bildUrl?`<img src="${escapeAttr(safeImg(p.bildUrl))}" alt="" style="width:100%;height:100%;object-fit:contain"/>`:p.icon}${inCart?`<span class="shop-incart">🛒 ${inCart}</span>`:''}</div>
       <div class="shop-body">
         <div class="shop-name">${escapeHtml(p.name)}</div>
         ${p.variantLabel?`<input id="bsw-${p.id}" type="text" maxlength="60" value="${escapeAttr(k.w||'')}" placeholder="${escapeAttr(p.variantLabel)} (z.B. ${escapeAttr(p.variantExample)})" style="font-size:12px"/>`:'<div class="shop-sub">Standardausführung</div>'}
@@ -5573,6 +5575,7 @@ function renderPrices(){
     <div class="pc">
       <div class="pc-eyebrow">${p.custom?'Eigenes Produkt':'Wirkstoff · '+p.id}</div>
       <div class="pc-name"><span class="pc-ic">${p.icon}</span>${p.name}</div>
+      ${productImageHtml(p)}
       <div class="pc-edit" style="gap:8px;margin-top:10px">
         <div style="flex:1"><label class="fl" style="margin-bottom:4px">Einkauf €</label><input type="number" id="pei-${p.id}" value="${einkauf.toFixed(2)}" step="0.01" min="0" inputmode="decimal" oninput="previewProfit('${p.id}')" onchange="savePrice('${p.id}')"/></div>
         <div style="flex:1"><label class="fl" style="margin-bottom:4px">Verkauf €</label><input type="number" id="pi-${p.id}" value="${verkauf.toFixed(2)}" step="0.01" min="0" inputmode="decimal" oninput="previewProfit('${p.id}')" onchange="savePrice('${p.id}')"/></div>
@@ -5641,12 +5644,34 @@ async function addProduct(){
         { user_id:currentUserId, produkt_id:id, preis:vk, einkaufspreis:ek }, { onConflict:'user_id,produkt_id' }));
       if(!priceError){ S.preise[id]=vk; S.einkauf[id]=ek; }
     }
+    const file=document.getElementById('ep-img').files[0];
+    if(file) await saveProductImage(id, file);
+    document.getElementById('ep-img').value='';
     ['ep-icon','ep-name','ep-ek','ep-vk','ep-variant'].forEach(i=>document.getElementById(i).value='');
     onEpVariantChange();
     fillSelects(); renderPrices(); renderLagerbestand(); renderEigenverbrauch(); renderDashboard();
     if(priceError) showToast(dbErrorMsg(priceError,'Produkt angelegt, aber der Preis wurde nicht gespeichert.'),'⚠');
-    else showToast('Produkt hinzugefügt ✓');
+    else if(!file || p.bildUrl) showToast('Produkt hinzugefügt ✓');
   } finally { btn.disabled=false; }
+}
+async function saveProductImage(id, file){
+  if(!file) return;
+  if(!file.type.startsWith('image/') || file.size>5*1024*1024){ showToast('Bitte ein Bild mit max. 5 MB wählen.','⚠'); return; }
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const path=`${currentUserId}/${id}/produkt-${Date.now()}.${ext}`;
+  const up = await sb.storage.from('variant-bilder').upload(path, file, { upsert:true });
+  if(up.error){ showToast(dbErrorMsg(up.error,'Bild konnte nicht hochgeladen werden. Wurde der Bucket "variant-bilder" schon angelegt?'),'⚠'); return; }
+  const url = sb.storage.from('variant-bilder').getPublicUrl(path).data?.publicUrl;
+  const { data, error } = await sb.from('eigene_produkte').update({ bild_url:url }).eq('id', id).select();
+  if(error || !data?.length){ showToast('Foto nicht gespeichert. Wurde produkt_foto.sql schon ausgeführt?','⚠'); return; }
+  PROD_MAP[id].bildUrl=url;
+  renderPrices(); showToast('Foto gespeichert ✓');
+}
+function productImageHtml(p){
+  if(!p.custom) return '';
+  const img = p.bildUrl ? `<img src="${escapeAttr(safeImg(p.bildUrl))}" alt="${escapeAttr(p.name)}" style="display:block;width:100%;height:140px;object-fit:contain;margin-top:8px;cursor:pointer" onclick="openLightbox('${escapeAttr(safeImg(p.bildUrl))}')"/>` : '';
+  if(p.userId!==currentUserId) return img;
+  return img+`<label class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;justify-content:center;cursor:pointer">📷 Foto ${p.bildUrl?'ändern':'hinzufügen'}<input type="file" accept="image/*" style="display:none" onchange="saveProductImage('${p.id}', this.files[0])"/></label>`;
 }
 async function deleteProduct(id){
   const p=PROD_MAP[id];
@@ -5667,6 +5692,7 @@ function variantCardHtml(p){
   <div class="pc">
     <div class="pc-eyebrow">${p.custom?'Eigenes Produkt':'Wirkstoff · '+p.id}</div>
     <div class="pc-name"><span class="pc-ic">${p.icon}</span>${p.name}</div>
+    ${productImageHtml(p)}
     <div class="ps" style="margin:4px 0 10px">${p.variantLabelPlural} mit jeweils eigenem Preis${variantenTableMissing?'':' und Bild'}.</div>
     ${variantenTableMissing ? `<div class="ps" style="color:var(--rust)">Dafür fehlt in Supabase noch die Tabelle "produkt_varianten" — SQL zum Anlegen siehe Hinweis oben auf dieser Seite.</div>` : `
     <div id="variant-list-${p.id}"></div>
