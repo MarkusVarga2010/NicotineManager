@@ -2454,6 +2454,44 @@ create policy "varianten eigene loeschen"
   using (auth.uid() = user_id);</pre>
         </div>
       </div>
+      <div class="card" id="ep-setup-hint" style="display:none;margin-bottom:16px">
+        <div class="ps">Für eigene Produkte fehlt in Supabase noch eine Tabelle. Dieses SQL einmal im SQL Editor ausführen:</div>
+        <pre style="font-size:11px;background:var(--paper3);border-radius:var(--r);padding:12px;margin-top:10px;overflow-x:auto;white-space:pre-wrap">create table if not exists eigene_produkte (
+  id text primary key,
+  user_id uuid not null default auth.uid(),
+  name text not null check (name !~ '[&lt;&gt;"''`&amp;\]'),
+  icon text not null default '📦',
+  variant_label text,
+  geloescht boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table eigene_produkte enable row level security;
+create policy "eigene produkte lesen" on eigene_produkte
+  for select to authenticated using (true);
+create policy "eigene produkte anlegen" on eigene_produkte
+  for insert to authenticated with check (auth.uid() = user_id);
+create policy "eigene produkte aendern" on eigene_produkte
+  for update to authenticated using (auth.uid() = user_id);</pre>
+      </div>
+      <div class="card" id="ep-card" style="margin-bottom:16px">
+        <div class="card-head"><h3>Eigenes Produkt hinzufügen</h3></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="ep-icon" maxlength="4" placeholder="📦" aria-label="Symbol (Emoji)" style="width:64px;text-align:center"/>
+          <input id="ep-name" maxlength="40" placeholder="Produktname" aria-label="Produktname" style="flex:2;min-width:150px"/>
+          <select id="ep-variant" aria-label="Preisart" onchange="onEpVariantChange()" style="flex:1;min-width:150px">
+            <option value="">Ein Preis</option>
+            <option value="Geschmack">Preis je Geschmack</option>
+            <option value="Marke">Preis je Marke</option>
+            <option value="Farbe">Preis je Farbe</option>
+            <option value="Sorte">Preis je Sorte</option>
+          </select>
+        </div>
+        <div id="ep-prices" style="display:flex;gap:8px;margin-top:8px">
+          <input id="ep-ek" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Einkauf €" aria-label="Einkaufspreis" style="flex:1;min-width:0"/>
+          <input id="ep-vk" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Verkauf €" aria-label="Verkaufspreis" style="flex:1;min-width:0"/>
+        </div>
+        <button class="btn btn-primary btn-sm" id="ep-add" style="margin-top:10px" onclick="addProduct()">＋ Produkt hinzufügen</button>
+      </div>
       <div class="pg" id="price-grid"></div>
       <div class="card"><div class="card-head"><h3 data-i18n="preise.overview">Preisübersicht</h3></div>
         <div class="tbl-wrap"><table><thead><tr><th data-i18n="order.products">Produkt</th><th data-i18n="preise.th.einkauf">Einkauf/Stk</th><th data-i18n="preise.th.verkauf">Verkauf/Stk</th><th data-i18n="preise.th.gewinn">Gewinn/Stk</th><th>10×</th><th>25×</th><th>50×</th><th>100×</th></tr></thead><tbody id="price-table"></tbody></table></div>
@@ -3705,6 +3743,26 @@ const PRODUCTS = [
 ];
 const PROD_MAP = {};
 PRODUCTS.forEach(p => PROD_MAP[p.id] = p);
+// Eigene Produkte (Tabelle "eigene_produkte") kommen zu den fest eingebauten dazu.
+const BASE_PRODUCTS = PRODUCTS.slice();
+const VARIANT_PLURAL = {Geschmack:'Geschmäcker', Marke:'Marken', Farbe:'Farben', Sorte:'Sorten'};
+let eigeneProdukteTableMissing = false;
+// Namen landen an vielen Stellen direkt im HTML, daher Sonderzeichen entfernen.
+function cleanText(t){ return String(t||'').replace(/[<>"'`&\\]/g,'').trim(); }
+function mapProdukt(r){
+  const label = VARIANT_PLURAL[r.variant_label] ? r.variant_label : null;
+  return { id:r.id, name:cleanText(r.name), icon:cleanText(r.icon)||'📦', userId:r.user_id, custom:true, deleted:!!r.geloescht,
+    ...(label ? {variantLabel:label, variantLabelPlural:VARIANT_PLURAL[label], variantExample:'Name', imgContext:cleanText(r.name)} : {}) };
+}
+// PRODUCTS = auswählbare Produkte (eingebaute + eigene + die des Lieferanten; Besteller: alle).
+// PROD_MAP kennt auch gelöschte und fremde, damit alte Bestellungen ihren Namen behalten.
+function applyCustomProducts(rows){
+  const all = rows.map(mapProdukt);
+  all.forEach(p => PROD_MAP[p.id] = p);
+  const linked = M.profile?.linked_to;
+  PRODUCTS.splice(0, PRODUCTS.length, ...BASE_PRODUCTS, ...all.filter(p => !p.deleted &&
+    (p.userId===currentUserId || p.userId===linked || M.profile?.role==='besteller')));
+}
 // Manche Produkte gibt es in mehreren Varianten (Geschmack bei Pods/Einweg Vape, Marke bei
 // Schupftabak/Snus/Zigaretten) — jede Variante hat einen eigenen Ein-/Verkaufspreis, verwaltet
 // unter "Preise" (siehe S.varianten / S.lieferantVarianten, Tabelle "produkt_varianten").
@@ -4567,6 +4625,9 @@ async function loadAllData(){
   variantenTableMissing = !!variantenRes.error;
   S.varianten = {};
   S.lieferantVarianten = {};
+  const prodRes = await fetchAll(()=>sb.from('eigene_produkte').select('*').order('created_at').order('id'));
+  eigeneProdukteTableMissing = !!prodRes.error;
+  applyCustomProducts(prodRes.data||[]);
   if(!variantenRes.error){
     (variantenRes.data||[]).forEach(v=>{
       const rec = {id:v.id, name:v.name, preis:Number(v.preis), einkauf:Number(v.einkaufspreis||0), bildUrl:v.bild_url||null};
@@ -5475,13 +5536,16 @@ async function bookLagerbestand(prodId){
 function renderPrices(){
   const hint=document.getElementById('vt-setup-hint');
   if(hint) hint.style.display = variantenTableMissing ? 'block' : 'none';
+  const epHint=document.getElementById('ep-setup-hint'), epCard=document.getElementById('ep-card');
+  if(epHint) epHint.style.display = eigeneProdukteTableMissing ? 'block' : 'none';
+  if(epCard) epCard.style.display = eigeneProdukteTableMissing ? 'none' : 'block';
   const grid=document.getElementById('price-grid');
   if(grid) grid.innerHTML=PRODUCTS.map(p=>{
     if(p.variantLabel) return variantCardHtml(p);
     const verkauf=S.preise[p.id]||0, einkauf=S.einkauf[p.id]||0;
     return `
     <div class="pc">
-      <div class="pc-eyebrow">Wirkstoff · ${p.id}</div>
+      <div class="pc-eyebrow">${p.custom?'Eigenes Produkt':'Wirkstoff · '+p.id}</div>
       <div class="pc-name"><span class="pc-ic">${p.icon}</span>${p.name}</div>
       <div class="pc-edit" style="gap:8px;margin-top:10px">
         <div style="flex:1"><label class="fl" style="margin-bottom:4px">Einkauf €</label><input type="number" id="pei-${p.id}" value="${einkauf.toFixed(2)}" step="0.01" min="0" inputmode="decimal" oninput="previewProfit('${p.id}')" onchange="savePrice('${p.id}')"/></div>
@@ -5489,6 +5553,7 @@ function renderPrices(){
       </div>
       <div class="ps" id="pg-${p.id}" style="margin-top:8px;font-weight:600;color:${(verkauf-einkauf)>=0?'var(--success)':'var(--rust)'}">Gewinn/Stk: ${fmt(verkauf-einkauf)}</div>
       <button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;justify-content:center" onclick="openPriceHistory('${p.id}')">🕘 Verlauf</button>
+      ${deleteProductBtn(p)}
     </div>`;
   }).join('');
   if(!variantenTableMissing) PRODUCTS.filter(p=>p.variantLabel).forEach(p=>renderVariantList(p.id));
@@ -5521,13 +5586,60 @@ function renderPrices(){
     <td class="mono">${fmt(verkauf*100)}</td></tr>`;
   }).join('');
 }
+function deleteProductBtn(p){
+  if(!p.custom || p.userId!==currentUserId) return '';
+  return `<button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;justify-content:center;color:var(--rust)" onclick="deleteProduct('${p.id}')">🗑 Produkt entfernen</button>`;
+}
+function onEpVariantChange(){
+  document.getElementById('ep-prices').style.display = document.getElementById('ep-variant').value ? 'none' : 'flex';
+}
+async function addProduct(){
+  const val=id=>document.getElementById(id).value;
+  const name=cleanText(val('ep-name')), label=val('ep-variant')||null;
+  const ek=val('ep-ek')===''?0:parseFloat(val('ep-ek')), vk=val('ep-vk')===''?0:parseFloat(val('ep-vk'));
+  if(!name){ showToast('Bitte einen Produktnamen eingeben.','⚠'); return; }
+  if(PRODUCTS.some(p=>p.name.toLowerCase()===name.toLowerCase())){ showToast('Dieses Produkt gibt es schon.','⚠'); return; }
+  if(!label && !(ek>=0 && vk>=0)){ showToast('Bitte gültige Preise eingeben.','⚠'); return; }
+  const btn=document.getElementById('ep-add'); btn.disabled=true;
+  try{
+    const id='c_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    const { data, error } = await sb.from('eigene_produkte').insert({
+      id, user_id:currentUserId, name, icon:cleanText(val('ep-icon'))||'📦', variant_label:label
+    }).select().single();
+    if(error){ showToast(dbErrorMsg(error,'Produkt konnte nicht gespeichert werden.'),'⚠'); return; }
+    const p=mapProdukt(data);
+    PROD_MAP[p.id]=p; PRODUCTS.push(p);
+    let priceError=null;
+    if(!label){
+      ({ error:priceError } = await sb.from('preise').upsert(
+        { user_id:currentUserId, produkt_id:id, preis:vk, einkaufspreis:ek }, { onConflict:'user_id,produkt_id' }));
+      if(!priceError){ S.preise[id]=vk; S.einkauf[id]=ek; }
+    }
+    ['ep-icon','ep-name','ep-ek','ep-vk','ep-variant'].forEach(i=>document.getElementById(i).value='');
+    onEpVariantChange();
+    fillSelects(); renderPrices(); renderLagerbestand(); renderEigenverbrauch(); renderDashboard();
+    if(priceError) showToast(dbErrorMsg(priceError,'Produkt angelegt, aber der Preis wurde nicht gespeichert.'),'⚠');
+    else showToast('Produkt hinzugefügt ✓');
+  } finally { btn.disabled=false; }
+}
+async function deleteProduct(id){
+  const p=PROD_MAP[id];
+  if(!(await confirmDialog('Alte Bestellungen behalten das Produkt. Neu auswählen kann man es nicht mehr.', {title:`${p.name} entfernen?`}))) return;
+  const { data, error } = await sb.from('eigene_produkte').update({ geloescht:true }).eq('id', id).select();
+  if(error || !data?.length){ showToast('Konnte nicht entfernt werden.','⚠'); return; }
+  p.deleted=true;
+  const i=PRODUCTS.indexOf(p); if(i>=0) PRODUCTS.splice(i,1);
+  orderItems=orderItems.filter(it=>it.prod!==id); lbItems=lbItems.filter(it=>it.prod!==id); bsCart=bsCart.filter(l=>l.prod!==id);
+  fillSelects(); renderPrices(); renderLagerbestand(); renderEigenverbrauch(); renderDashboard();
+  showToast('Entfernt.','🗑');
+}
 // Produkt-Karte für Produkte mit Varianten (Geschmack bei Pods/Einweg Vape, Marke bei
 // Schupftabak/Snus/Zigaretten) — statt eines einzelnen Preises verwaltet man hier eine Liste
 // von Varianten, jede mit eigenem Ein-/Verkaufspreis und optional einem Foto.
 function variantCardHtml(p){
   return `
   <div class="pc">
-    <div class="pc-eyebrow">Wirkstoff · ${p.id}</div>
+    <div class="pc-eyebrow">${p.custom?'Eigenes Produkt':'Wirkstoff · '+p.id}</div>
     <div class="pc-name"><span class="pc-ic">${p.icon}</span>${p.name}</div>
     <div class="ps" style="margin:4px 0 10px">${p.variantLabelPlural} mit jeweils eigenem Preis${variantenTableMissing?'':' und Bild'}.</div>
     ${variantenTableMissing ? `<div class="ps" style="color:var(--rust)">Dafür fehlt in Supabase noch die Tabelle "produkt_varianten" — SQL zum Anlegen siehe Hinweis oben auf dieser Seite.</div>` : `
@@ -5553,6 +5665,7 @@ function variantCardHtml(p){
     <div class="vimg-suggest-grid" id="vnew-suggest-${p.id}" style="display:none"></div>
     <button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;justify-content:center" onclick="addVariant('${p.id}')">＋ ${p.variantLabel} hinzufügen</button>
     `}
+    ${deleteProductBtn(p)}
   </div>`;
 }
 // Merkt sich die ausgewählte Bild-Datei kurz vor dem Anlegen der Variante (noch nicht
