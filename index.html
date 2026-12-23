@@ -2460,7 +2460,7 @@ create policy "varianten eigene loeschen"
         <pre style="font-size:11px;background:var(--paper3);border-radius:var(--r);padding:12px;margin-top:10px;overflow-x:auto;white-space:pre-wrap">create table if not exists eigene_produkte (
   id text primary key,
   user_id uuid not null default auth.uid(),
-  name text not null check (name !~ '[&lt;&gt;"''`&amp;\]'),
+  name text not null check (name !~ '[&lt;&gt;"''`&amp;\\]'),
   icon text not null default '📦',
   variant_label text,
   geloescht boolean not null default false,
