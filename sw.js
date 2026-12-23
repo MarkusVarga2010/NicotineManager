@@ -1,6 +1,6 @@
 // NicoFlow Service Worker
 // Versionsnummer hochzählen, wenn sich index.html / Assets ändern -> erzwingt Update beim nächsten Start.
-const APP_VERSION = '16.1.0'; // Feinschliff: Dashboard-Kachel für offene Restbeträge, Schnell-Bearbeiten der Vorauszahlung direkt in der Liste, Warnhinweis bei zu hoher Vorauszahlung, mehr Übersetzungen, frischeres Kartendesign (Hover-Lift, weichere Rundungen).
+const APP_VERSION = '16.2.0'; // Eigene Produkte unter Preise
 const CACHE_NAME = 'nicoflow-' + APP_VERSION;
 const ASSETS = [
   './',
