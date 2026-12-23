@@ -2088,7 +2088,8 @@ html[data-bg="calm"] .ph::before,html[data-bg="calm"] .ph::after{background-imag
       <div class="login-err" id="login-err">Falscher Benutzername oder Passwort.</div>
     </div>
     <div class="login-card" id="login-card-register" style="display:none">
-      <div class="fw"><label class="fl" data-i18n="reg.username">Benutzername wählen</label><input id="reg-user" placeholder="z.B. max.muster" autocomplete="username" autocapitalize="off" oninput="clearFieldError('reg-user')"/><div class="field-err" id="reg-user-err"></div></div>
+      <div class="fw"><label class="fl">Vorname</label><input id="reg-vorname" maxlength="40" placeholder="Max" autocomplete="given-name" oninput="clearFieldError('reg-vorname')"/><div class="field-err" id="reg-vorname-err"></div></div>
+      <div class="fw"><label class="fl">Nachname</label><input id="reg-nachname" maxlength="40" placeholder="Mustermann" autocomplete="family-name" oninput="clearFieldError('reg-nachname')"/><div class="field-err" id="reg-nachname-err"></div></div>
       <div class="fw"><label class="fl">Anmeldung per</label><select id="reg-modus" onchange="regModusChanged()"><option value="passwort">🔑 Passwort</option><option value="pin">🔢 PIN (nur Ziffern)</option></select></div>
       <div class="fw"><label class="fl" data-i18n="login.password">Passwort</label><input type="password" id="reg-pw" placeholder="mind. 10 Zeichen" autocomplete="new-password" oninput="clearFieldError('reg-pw')"/><div class="field-err" id="reg-pw-err"></div></div>
       <div class="fw"><label class="fl" data-i18n="reg.password2">Passwort wiederholen</label><input type="password" id="reg-pw2" placeholder="••••••••" autocomplete="new-password" oninput="clearFieldError('reg-pw2')" onkeydown="if(event.key==='Enter')doRegister()"/><div class="field-err" id="reg-pw2-err"></div></div>
@@ -3308,9 +3309,9 @@ alter table profiles add column if not exists adresse text;</pre>
 </section>
 <section class="hb-ch" id="hb-ch-2"><h1>2. Anmelden</h1>
 <h2>Das erste Mal: Registrieren</h2>
-<ol><li>Öffne NicoFlow. Du siehst den Anmeldebildschirm.</li><li>Tippe auf <b>„Neu hier? Als Besteller registrieren“</b>.</li><li>Denke dir einen <b>Benutzernamen</b> aus, zum Beispiel <i>max.muster</i>.</li><li>Wähle <b>Passwort</b> oder <b>PIN</b>. Eine PIN besteht nur aus Ziffern.</li><li>Gib dein Passwort ein. Es braucht <b>mindestens 10 Zeichen</b>. Gib es zur Kontrolle noch einmal ein.</li><li>Tippe auf <b>„Registrieren“</b>. Fertig.</li></ol>
+<ol><li>Öffne NicoFlow. Du siehst den Anmeldebildschirm.</li><li>Tippe auf <b>„Neu hier? Als Besteller registrieren“</b>.</li><li>Gib deinen <b>Vornamen</b> und <b>Nachnamen</b> ein. Deine Lieferanten sehen diesen Namen.</li><li>Wähle <b>Passwort</b> oder <b>PIN</b>. Eine PIN besteht nur aus Ziffern.</li><li>Gib dein Passwort ein. Es braucht <b>mindestens 10 Zeichen</b>. Gib es zur Kontrolle noch einmal ein.</li><li>Tippe auf <b>„Registrieren“</b>. Fertig.</li></ol>
 <h2>Danach: Anmelden</h2>
-<p>Gib deinen Benutzernamen und dein Passwort (oder deine PIN) ein. Tippe dann auf <b>„Anmelden“</b>.</p>
+<p>Gib deinen Vor- und Nachnamen (zum Beispiel <i>Max Muster</i>) und dein Passwort (oder deine PIN) ein. Tippe dann auf <b>„Anmelden“</b>.</p>
 <p><b>Tipp:</b> Schreibe dir deine Zugangsdaten auf und gib sie niemandem weiter.</p>
 </section>
 <section class="hb-ch" id="hb-ch-3"><h1>3. Etwas bestellen</h1>
@@ -4121,6 +4122,13 @@ function setLang(lang){
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const EMAIL_DOMAIN = 'nicotinemanager.local'; // interner Trick: Benutzername -> Fake-E-Mail für Supabase Auth
 const toEmail = u => `${u.toLowerCase()}@${EMAIL_DOMAIN}`;
+// Aus "Max Müller" wird der interne Anmeldename "max.mueller".
+function nameToLogin(t){
+  return String(t).trim().toLowerCase()
+    .replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/\s+/g,'.').replace(/[^a-z0-9._-]/g,'').slice(0,28);
+}
 
 // ══════════════════════════════════════════════
 // LIEFERVERFOLGUNG (?track=TOKEN)
@@ -4438,7 +4446,8 @@ function homePage(){ return allowedPages(currentRole())[0]; }
 // AUTH
 // ══════════════════════════════════════════════
 async function doLogin(){
-  const u = document.getElementById('inp-user').value.trim();
+  let u = document.getElementById('inp-user').value.trim();
+  if(/\s/.test(u)) u = nameToLogin(u); // Anmeldung mit "Vorname Nachname"
   const p = document.getElementById('inp-pw').value;
   clearFieldError('inp-user'); clearFieldError('inp-pw');
   document.getElementById('login-err').style.display='none';
@@ -4497,6 +4506,9 @@ async function onLoggedIn(authUser, displayName){
   applyRoleUI();
   if(currentRole()!=='besteller') checkServiceDue();
   nav(initialPage());
+  if(prof.role==='besteller' && !(prof.vorname && prof.nachname) && !(authMode==='register')){
+    nav('einstellungen'); showToast('Bitte trag deinen Vor- und Nachnamen ein und speichere.','⚠');
+  }
   if(bootLoading) bootLoading.style.display='none';
   // Beim ersten Login (first_login) muss ein eigenes Passwort festgelegt werden. Erst danach
   // geht es weiter — bei Benutzer/Spezial-Konten mit der Einführungstour.
@@ -4721,31 +4733,42 @@ function setAuthMode(mode){
   const hint=document.getElementById('login-hint-line'); if(hint) hint.style.display = reg ? 'none' : '';
   const sw=document.getElementById('auth-switch-btn');
   if(sw){ sw.setAttribute('data-i18n', reg ? 'reg.switch-to-login' : 'reg.switch-to-register'); sw.textContent=t(reg ? 'reg.switch-to-login' : 'reg.switch-to-register'); }
-  ['reg-user','reg-pw','reg-pw2'].forEach(clearFieldError);
+  ['reg-vorname','reg-nachname','reg-pw','reg-pw2'].forEach(clearFieldError);
   document.getElementById('reg-err').style.display='none';
   document.getElementById('login-err').style.display='none';
   regModusChanged();
 }
 function regModusChanged(){ const m=document.getElementById('reg-modus').value; applyModusToInput(document.getElementById('reg-pw'),m); applyModusToInput(document.getElementById('reg-pw2'),m,true); }
 async function doRegister(){
-  const u = document.getElementById('reg-user').value.trim();
+  const vorname = cleanText(document.getElementById('reg-vorname').value);
+  const nachname = cleanText(document.getElementById('reg-nachname').value);
   const p1 = document.getElementById('reg-pw').value;
   const p2 = document.getElementById('reg-pw2').value;
   const modus = document.getElementById('reg-modus').value;
   const errBox = document.getElementById('reg-err');
   errBox.style.display='none';
-  ['reg-user','reg-pw','reg-pw2'].forEach(clearFieldError);
+  ['reg-vorname','reg-nachname','reg-pw','reg-pw2'].forEach(clearFieldError);
   let bad=false;
-  if(!/^[A-Za-z0-9._-]{3,30}$/.test(u)){ setFieldError('reg-user','3–30 Zeichen: Buchstaben, Zahlen, Punkt, Binde- und Unterstrich.'); bad=true; }
+  if(!vorname){ setFieldError('reg-vorname','Bitte Vorname eingeben.'); bad=true; }
+  if(!nachname){ setFieldError('reg-nachname','Bitte Nachname eingeben.'); bad=true; }
+  const base = nameToLogin(vorname+' '+nachname);
+  if(vorname && nachname && base.length<3){ setFieldError('reg-nachname','Bitte den Namen in lateinischen Buchstaben eingeben.'); bad=true; }
   { const e=checkSecret(modus,p1); if(e){ setFieldError('reg-pw',e); bad=true; } }
   if(p2!==p1){ setFieldError('reg-pw2','Die Passwörter stimmen nicht überein.'); bad=true; }
   if(bad) return;
   const btn=document.getElementById('reg-btn'); btn.disabled=true; btn.style.opacity=.6;
-  const name=u.toLowerCase();
   const fail=(msg)=>{ btn.disabled=false; btn.style.opacity=1; errBox.textContent=msg; errBox.style.display='block'; };
-  const { data, error } = await sb.auth.signUp({ email: toEmail(name), password: modus==='pin' ? randomPw() : p1 });
+  // Gleiche Namen bekommen eine Nummer: max.muster, max.muster2, ...
+  const taken = e => /registered|exists|already/i.test(e?.message||'');
+  const password = modus==='pin' ? randomPw() : p1;
+  let name, data, error;
+  for(let i=1;i<=20;i++){
+    name = i===1 ? base : base+i;
+    ({ data, error } = await sb.auth.signUp({ email: toEmail(name), password }));
+    if(!taken(error)) break;
+  }
   if(error){
-    fail(/registered|exists|already/i.test(error.message||'') ? 'Dieser Benutzername ist bereits vergeben.' : (error.message||'Registrierung fehlgeschlagen.'));
+    fail(taken(error) ? 'Registrierung nicht möglich. Bitte wende dich an einen Administrator.' : (error.message||'Registrierung fehlgeschlagen.'));
     return;
   }
   if(!data.session){
@@ -4756,10 +4779,13 @@ async function doRegister(){
   }
   const { error: rErr } = await sb.rpc('register_besteller', { p_username: name, p_modus: modus, p_secret: p1 });
   if(rErr){ await sb.auth.signOut(); fail(rErr.message||'Konto konnte nicht eingerichtet werden.'); return; }
+  const { data:saved, error:nErr } = await sb.from('profiles').update({ vorname, nachname }).eq('id', data.user.id).select();
   btn.disabled=false; btn.style.opacity=1;
   document.getElementById('reg-pw').value=''; document.getElementById('reg-pw2').value='';
   await onLoggedIn(data.user, name);
-  showToast('Willkommen! Dein Besteller-Konto ist bereit. ✓');
+  if(nErr || !saved?.length) showToast('Konto erstellt, aber der Name wurde nicht gespeichert. Bitte unter Einstellungen nachtragen.','⚠');
+  else showToast('Willkommen! Dein Besteller-Konto ist bereit. ✓');
+  if(name!==base) await confirmDialog(`Diesen Namen gibt es schon. Melde dich immer mit "${name}" an.`, {title:'Dein Anmeldename', confirmText:'Verstanden'});
 }
 
 // ══════════════════════════════════════════════
@@ -6134,8 +6160,8 @@ function renderLieferantenkundenSeite(){
   if(!g)return;
   const searchTerm=(document.getElementById('lieferantenkunden-search')?.value||'').trim().toLowerCase();
   let lkUsers = M.users.filter(u=>u.id!==currentUserId && (u.linked_to===currentUserId || S.bestellungen.some(b=>b.fuerLieferant && b.userId===u.id && b.lieferantId===currentUserId)));
-  if(searchTerm) lkUsers = lkUsers.filter(u=>u.username.toLowerCase().includes(searchTerm));
-  lkUsers.sort((a,b)=>a.username.localeCompare(b.username,'de'));
+  if(searchTerm) lkUsers = lkUsers.filter(u=>(usernameOf(u.id)+' '+u.username).toLowerCase().includes(searchTerm));
+  lkUsers.sort((a,b)=>usernameOf(a.id).localeCompare(usernameOf(b.id),'de'));
   if(!lkUsers.length){
     g.innerHTML=''; em.style.display='block';
     return;
@@ -6145,7 +6171,7 @@ function renderLieferantenkundenSeite(){
     const orders = S.bestellungen.filter(b=>b.fuerLieferant && b.userId===u.id);
     const debt = orders.filter(b=>!b.paid).reduce((s,b)=>s+displayTotal(b),0);
     return `<div class="kcard" tabindex="0" role="button" onkeydown="onKeyActivate(event)" style="cursor:pointer" onclick="openLieferantenkundeDetail('${u.id}')">
-      <div class="kc-top"><div class="kc-name">◆ ${escapeHtml(u.username)}</div>${lkCardChip(u.id)}</div>
+      <div class="kc-top"><div class="kc-name">◆ ${escapeHtml(usernameOf(u.id))}</div>${lkCardChip(u.id)}</div>
       <div class="kc-stats">
         <div><div class="kc-stat-lab">Bestellungen</div><div class="kc-stat-v mono">${orders.length}</div></div>
         <div><div class="kc-stat-lab">Offen</div><div class="kc-stat-v mono ${debt>0?'debt':''}">${fmt(debt)}</div></div>
@@ -6175,7 +6201,7 @@ function openLieferantenkundeDetail(userId){
   const u=M.users.find(x=>String(x.id)===String(userId));
   if(!u)return;
   currentLkdUserId=u.id; delete lkCard[u.id]; updateLkdKarte(); loadLkCards([u.id]);
-  document.getElementById('lkd-name').textContent = `◆ ${u.username}`;
+  document.getElementById('lkd-name').textContent = `◆ ${usernameOf(u.id)}`;
   switchLkdTab('bestellungen');
   openModal('lieferantenkundendetail');
 }
@@ -6221,7 +6247,8 @@ function renderLkdStatistik(){
 }
 function usernameOf(userId){
   const u=M.users.find(x=>x.id===userId);
-  return u ? u.username : '—';
+  if(!u) return '—';
+  return (u.role==='besteller' && cleanText(fullNameOf(userId))) || u.username;
 }
 function fillSelects(){
   const allOpts=S.kunden.map(k=>`<option value="${k.id}">${escapeHtml(k.vorname)} ${escapeHtml(k.nachname)}</option>`).join('');
@@ -9793,6 +9820,10 @@ renderSettings=function(){ _rsOrig.apply(this,arguments); const a=document.getEl
 async function saveContactInfo(){
   const g=id=>(document.getElementById(id).value||'').trim();
   const patch={ vorname:g('set-vorname'), nachname:g('set-nachname'), telefon:g('set-telefon'), adresse:g('set-adresse') };
+  if(currentRole()==='besteller'){
+    patch.vorname=cleanText(patch.vorname); patch.nachname=cleanText(patch.nachname);
+    if(!patch.vorname || !patch.nachname){ showToast('Bitte Vor- und Nachname eingeben.','⚠'); return; }
+  }
   const { error }=await sb.from('profiles').update(patch).eq('id',currentUserId);
   const hint=document.getElementById('set-contact-setup-hint');
   if(error){ hint.style.display='block'; showToast('Konnte nicht gespeichert werden — siehe Hinweis unten.','⚠'); return; }
