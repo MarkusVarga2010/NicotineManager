@@ -3318,10 +3318,10 @@ alter table profiles add column if not exists adresse text;</pre>
 </section>
 <section class="hb-ch" id="hb-ch-3"><h1>3. Etwas bestellen</h1>
 <p>Oben siehst du zwei Reiter: <b>Sortiment</b> (alles, was du bestellen kannst) und <b>Meine Bestellungen</b>. Zum Bestellen bleibst du im Sortiment.</p>
-<ol><li><b>Produkt finden.</b> Scrolle durch die Kacheln oder tippe oben ins Suchfeld und schreibe den Namen.</li><li><b>Menge einstellen.</b> Tippe auf <b>+</b> für mehr und auf <b>−</b> für weniger. Du kannst die Zahl auch eintippen.</li><li><b>Wunsch eintragen</b> (nur wenn ein Feld da ist). Bei manchen Produkten kannst du zum Beispiel einen Geschmack oder eine Marke wünschen. Schreibe das ins Feld.</li><li>Tippe auf <b>„In den Warenkorb“</b>. Auf der Kachel siehst du, wie viele du schon hast.</li><li>Mache das für alles, was du brauchst.</li><li>Tippe oben rechts auf <b>„Warenkorb“</b>. Prüfe, ob alles stimmt.</li><li><b>Lieferanten auswählen.</b> Setze einen Haken bei dem Lieferanten, bei dem du bestellen willst. Wählst du mehrere, bekommt jeder deine Bestellung. Ein Zähler zeigt, wie viele du wählen darfst.</li><li><b>Nachricht schreiben</b> (freiwillig). Zum Beispiel deine Adresse oder wann du Zeit hast.</li><li>Tippe auf den <b>Bestell-Button</b>. Du siehst eine Meldung, dass die Bestellung gesendet wurde.</li></ol>
+<ol><li><b>Lieferant wählen.</b> Tippe oben auf seinen Namen. Du siehst dann nur seine Produkte und Preise.</li><li><b>Produkt finden.</b> Scrolle durch die Kacheln oder tippe oben ins Suchfeld und schreibe den Namen.</li><li><b>Menge einstellen.</b> Tippe auf <b>+</b> für mehr und auf <b>−</b> für weniger. Du kannst die Zahl auch eintippen.</li><li><b>Wunsch eintragen</b> (nur wenn ein Feld da ist). Bei manchen Produkten kannst du zum Beispiel einen Geschmack oder eine Marke wünschen. Schreibe das ins Feld.</li><li>Tippe auf <b>„In den Warenkorb“</b>. Auf der Kachel siehst du, wie viele du schon hast.</li><li>Mache das für alles, was du brauchst.</li><li>Tippe oben rechts auf <b>„Warenkorb“</b>. Prüfe, ob alles stimmt.</li><li><b>Lieferanten auswählen.</b> Setze einen Haken bei dem Lieferanten, bei dem du bestellen willst. Wählst du mehrere, bekommt jeder deine Bestellung. Ein Zähler zeigt, wie viele du wählen darfst.</li><li><b>Nachricht schreiben</b> (freiwillig). Zum Beispiel deine Adresse oder wann du Zeit hast.</li><li>Tippe auf den <b>Bestell-Button</b>. Du siehst eine Meldung, dass die Bestellung gesendet wurde.</li></ol>
 <h2>Schneller bestellen</h2>
 <ul><li><b>Favoriten:</b> Tippe oben auf der Kachel auf <b>☆</b>. Das Produkt wird zum <b>★ Favoriten</b> und steht ab jetzt ganz vorn. Mit <b>„★ Nur Favoriten“</b> siehst du nur diese.</li><li><b>Nochmal bestellen:</b> Tippe unter <b>Meine Bestellungen</b> bei einer alten Bestellung auf <b>↻ Nochmal bestellen</b>. Alle Artikel liegen dann wieder im Warenkorb. Prüfe sie und sende ab.</li></ul>
-<p><b>Es klappt nicht?:</b> Meist fehlt etwas. Ist der Warenkorb leer? Hast du keinen Lieferanten angehakt? Hast du mehr Lieferanten gewählt als erlaubt (meistens 3)? Die App sagt dir kurz, was fehlt.</p>
+<p><b>Es klappt nicht?:</b> Meist fehlt etwas. Ist der Warenkorb leer? Hast du oben einen Lieferanten gewählt? Hast du Geschmack, Marke oder Farbe angetippt? Die App sagt dir kurz, was fehlt.</p>
 </section>
 <section class="hb-ch" id="hb-ch-4"><h1>4. Sehen, wie weit deine Bestellung ist</h1>
 <p>Tippe auf den Reiter <b>Meine Bestellungen</b>. Dort steht jede deiner Bestellungen. Die neueste ist ganz oben.</p>
@@ -3339,7 +3339,7 @@ alter table profiles add column if not exists adresse text;</pre>
 <p><b>Bekomme ich eine Rechnung?</b><br>Nein. Als Besteller kannst du in der App nur bestellen. Frage deinen Lieferanten, wenn du einen Beleg brauchst.</p>
 <p><b>Ich finde ein Produkt nicht.</b><br>Probiere das Suchfeld oben im Sortiment. Ist es dort nicht, bieten deine Lieferanten es nicht an.</p>
 <p><b>Ich sehe keinen Lieferanten.</b><br>Dann ist für dich noch keiner freigeschaltet. Melde dich bei deinem Administrator.</p>
-<p><b>Ich kann keinen weiteren Lieferanten wählen.</b><br>Du hast dein Limit erreicht. Nimm bei einem anderen den Haken weg oder bitte deinen Administrator um ein höheres Limit.</p>
+<p><b>Ich will bei einem anderen Lieferanten bestellen.</b><br>Tippe oben im Shop auf seinen Namen. Der Warenkorb wird dabei geleert, weil er immer zu einem Lieferanten gehört.</p>
 <p><b>Ich möchte meine Bestellung ändern.</b><br>Dafür gibt es in der App keinen Knopf. Schreibe deinem Lieferanten.</p>
 <p><b>Die Anzeige ist nicht aktuell.</b><br>Tippe auf <b>↻</b> oder lade die Seite neu.</p>
 <p><b>Wo finde ich dieses Handbuch?</b><br>Im Menü unter <b>Einstellungen</b> oder oben auf der Bestellseite bei <b>„Handbuch“</b>.</p>
@@ -3757,14 +3757,12 @@ function mapProdukt(r){
   return { id:r.id, name:cleanText(r.name), icon:cleanText(r.icon)||'📦', userId:r.user_id, custom:true, deleted:!!r.geloescht, bildUrl:r.bild_url||null,
     ...(label ? {variantLabel:label, variantLabelPlural:VARIANT_PLURAL[label], variantExample:'Name', imgContext:cleanText(r.name)} : {}) };
 }
-// PRODUCTS = auswählbare Produkte (eingebaute + eigene + die des Lieferanten; Besteller: alle).
-// PROD_MAP kennt auch gelöschte und fremde, damit alte Bestellungen ihren Namen behalten.
+// PRODUCTS = auswählbare Produkte (eingebaute + nur die eigenen).
+// PROD_MAP kennt auch gelöschte und fremde, damit Bestellungen ihren Namen behalten.
 function applyCustomProducts(rows){
   const all = rows.map(mapProdukt);
   all.forEach(p => PROD_MAP[p.id] = p);
-  const linked = M.profile?.linked_to;
-  PRODUCTS.splice(0, PRODUCTS.length, ...BASE_PRODUCTS, ...all.filter(p => !p.deleted &&
-    (p.userId===currentUserId || p.userId===linked || M.profile?.role==='besteller')));
+  PRODUCTS.splice(0, PRODUCTS.length, ...BASE_PRODUCTS, ...all.filter(p => !p.deleted && p.userId===currentUserId));
 }
 // Manche Produkte gibt es in mehreren Varianten (Geschmack bei Pods/Einweg Vape, Marke bei
 // Schupftabak/Snus/Zigaretten) — jede Variante hat einen eigenen Ein-/Verkaufspreis, verwaltet
@@ -4643,7 +4641,10 @@ async function loadAllData(){
   eigeneProdukteTableMissing = !!prodRes.error;
   applyCustomProducts(prodRes.data||[]);
   if(!variantenRes.error){
+    S.shopVarianten = {}; shopPreiseCache = {};
     (variantenRes.data||[]).forEach(v=>{
+      const sv = (S.shopVarianten[v.user_id] = S.shopVarianten[v.user_id]||{});
+      (sv[v.produkt_id] = sv[v.produkt_id]||[]).push({name:v.name, preis:Number(v.preis), bildUrl:v.bild_url||null});
       const rec = {id:v.id, name:v.name, preis:Number(v.preis), einkauf:Number(v.einkaufspreis||0), bildUrl:v.bild_url||null};
       if(v.user_id===currentUserId){
         (S.varianten[v.produkt_id] = S.varianten[v.produkt_id]||[]).push(rec);
@@ -4796,6 +4797,45 @@ async function doRegister(){
 let bsCart=[];
 let bsSelected=new Set();
 let bsFresh=null;
+let shopPreiseCache={};   // Verkaufspreise je Lieferant; null = Funktion shop_preise fehlt
+function bsShopSup(){ return [...bsSelected][0]||null; }
+function bsVariants(prodId){ return (S.shopVarianten?.[bsShopSup()]||{})[prodId]||[]; }
+// Sortiment des gewählten Lieferanten: seine eigenen Produkte und die Standardprodukte,
+// für die er Preise oder Varianten hinterlegt hat.
+function bsAssortment(){
+  const sup=bsShopSup(); if(!sup) return [];
+  const preise=shopPreiseCache[sup];
+  if(preise===undefined) return [];   // lädt noch
+  const own=Object.values(PROD_MAP).filter(p=>p.custom && !p.deleted && p.userId===sup);
+  const base=BASE_PRODUCTS.filter(p=>preise===null || preise[p.id]>0 || bsVariants(p.id).length);
+  return [...(base.length||own.length ? base : BASE_PRODUCTS), ...own];
+}
+function bsPrice(prodId, wunsch){
+  const v=bsVariants(prodId).find(x=>x.name===wunsch);
+  const n=v ? v.preis : shopPreiseCache[bsShopSup()]?.[prodId];
+  return n>0 ? n : null;
+}
+async function loadShopPreise(){
+  const sup=bsShopSup(); if(!sup || shopPreiseCache[sup]!==undefined) return;
+  let res;
+  try{ res=await sb.rpc('shop_preise', { p_lieferant:sup }); }catch(e){ res={error:e}; }
+  shopPreiseCache[sup] = res.error ? null : Object.fromEntries((res.data||[]).map(r=>[r.produkt_id, Number(r.preis)]));
+  renderBsShop();
+}
+async function bsSelectSupplier(id){
+  if(id===bsShopSup()) return;
+  if(bsCart.length && !(await confirmDialog('Ein Warenkorb gehört zu einem Lieferanten. Beim Wechsel wird er geleert.', {title:'Lieferant wechseln?', confirmText:'Wechseln'}))) return;
+  bsCart=[]; bsSelected=new Set([id]);
+  updateBsCartBadge(); renderBsShop(); loadShopPreise();
+}
+function bsPickVariant(btn, prodId){
+  const input=document.getElementById('bsw-'+prodId);
+  input.value=btn.dataset.name;
+  btn.parentNode.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===btn));
+  const price=bsPrice(prodId, input.value), out=document.getElementById('bsp-'+prodId);
+  if(out) out.textContent = price!==null ? fmtPrice(price) : 'Preis auf Anfrage';
+}
+function fmtPrice(n){ return n.toLocaleString('de-AT',{style:'currency',currency:'EUR'}); }
 function bsMax(){ return Math.max(1, parseInt(M.profile?.max_lieferanten)||BESTELLER_DEFAULT_MAX); }
 function bsSuppliers(){ return M.users.filter(u=>u.role==='special' && !u.gesperrt).sort((a,b)=>a.username.localeCompare(b.username,'de')); }
 function bsCartQty(){ return bsCart.reduce((n,l)=>n+l.stueck,0); }
@@ -4808,8 +4848,8 @@ function setBsTab(tab){
 }
 function renderBesteller(){
   const sub=document.getElementById('bs-sub');
-  if(sub) sub.textContent=`Wähle deine Artikel und sende die Bestellung an bis zu ${bsMax()} Lieferanten gleichzeitig.`;
-  renderBsShop(); renderBsOrders(); updateBsCartBadge();
+  if(sub) sub.textContent=`Wähle einen Lieferanten und lege Artikel aus seinem Sortiment in den Warenkorb.`;
+  renderBsShop(); renderBsOrders(); updateBsCartBadge(); loadShopPreise();
 }
 function updateBsCartBadge(){
   const c=document.getElementById('bs-cart-count'); if(!c) return;
@@ -4817,19 +4857,39 @@ function updateBsCartBadge(){
 }
 function renderBsShop(){
   const grid=document.getElementById('bs-grid'); if(!grid) return;
+  const sups=bsSuppliers();
+  if(bsShopSup() && !sups.some(u=>u.id===bsShopSup())){ bsSelected=new Set(); bsCart=[]; }
+  if(!bsShopSup() && sups.length===1) bsSelected=new Set([sups[0].id]);
+  let bar=document.getElementById('bs-supbar');
+  if(!bar){ bar=document.createElement('div'); bar.id='bs-supbar'; bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px'; grid.parentNode.insertBefore(bar,grid); }
+  bar.innerHTML = sups.map(u=>`<button type="button" class="chip${u.id===bsShopSup()?' on':''}" onclick="bsSelectSupplier('${u.id}')">◆ ${escapeHtml(u.username)}</button>`).join('');
+  if(bsShopSup() && shopPreiseCache[bsShopSup()]===undefined) loadShopPreise();
+  const all=bsAssortment();
   const q=(document.getElementById('bs-search')?.value||'').trim().toLowerCase();
-  const list=PRODUCTS.filter(p=>!q || p.name.toLowerCase().includes(q));
-  document.getElementById('bs-noresult').style.display = list.length ? 'none' : 'block';
+  const list=all.filter(p=>!q || p.name.toLowerCase().includes(q));
+  const none=document.getElementById('bs-noresult');
+  none.style.display = list.length ? 'none' : 'block';
+  const title=none.querySelector('.ec-t');
+  if(title) title.textContent = !sups.length ? 'Es sind noch keine Lieferanten verfügbar' : !bsShopSup() ? 'Bitte wähle oben einen Lieferanten' : shopPreiseCache[bsShopSup()]===undefined ? 'Sortiment wird geladen…' : 'Keine Produkte gefunden';
   // Eingaben der Kacheln beim Neuzeichnen erhalten
-  const keep={}; PRODUCTS.forEach(p=>{ keep[p.id]={q:document.getElementById('bsq-'+p.id)?.value, w:document.getElementById('bsw-'+p.id)?.value}; });
+  const keep={}; all.forEach(p=>{ keep[p.id]={q:document.getElementById('bsq-'+p.id)?.value, w:document.getElementById('bsw-'+p.id)?.value}; });
   grid.innerHTML=list.map(p=>{
     const inCart=bsCart.filter(l=>l.prod===p.id).reduce((n,l)=>n+l.stueck,0);
     const k=keep[p.id]||{};
+    const vars=p.variantLabel ? bsVariants(p.id) : [];
+    const chosen=vars.find(v=>v.name===k.w);
+    const img=chosen?.bildUrl || p.bildUrl;
+    const price=bsPrice(p.id, chosen?.name);
+    const priceText = vars.length && !chosen ? `${escapeHtml(p.variantLabel)} wählen` : price!==null ? fmtPrice(price) : 'Preis auf Anfrage';
+    let choice='<div class="shop-sub">Standardausführung</div>';
+    if(vars.length) choice=`<input id="bsw-${p.id}" type="hidden" value="${escapeAttr(chosen?.name||'')}"/><div style="display:flex;gap:4px;flex-wrap:wrap">${vars.map(v=>`<button type="button" class="chip${v===chosen?' on':''}" data-name="${escapeAttr(v.name)}" onclick="bsPickVariant(this,'${p.id}')">${escapeHtml(v.name)}</button>`).join('')}</div>`;
+    else if(p.variantLabel) choice=`<input id="bsw-${p.id}" type="text" maxlength="60" value="${escapeAttr(k.w||'')}" placeholder="${escapeAttr(p.variantLabel)} (z.B. ${escapeAttr(p.variantExample)})" style="font-size:12px"/>`;
     return `<div class="shop-card">
-      <div class="shop-tile">${p.bildUrl?`<img src="${escapeAttr(safeImg(p.bildUrl))}" alt="" style="width:100%;height:100%;object-fit:contain"/>`:p.icon}${inCart?`<span class="shop-incart">🛒 ${inCart}</span>`:''}</div>
+      <div class="shop-tile">${img?`<img src="${escapeAttr(safeImg(img))}" alt="" style="width:100%;height:100%;object-fit:contain"/>`:p.icon}${inCart?`<span class="shop-incart">🛒 ${inCart}</span>`:''}</div>
       <div class="shop-body">
         <div class="shop-name">${escapeHtml(p.name)}</div>
-        ${p.variantLabel?`<input id="bsw-${p.id}" type="text" maxlength="60" value="${escapeAttr(k.w||'')}" placeholder="${escapeAttr(p.variantLabel)} (z.B. ${escapeAttr(p.variantExample)})" style="font-size:12px"/>`:'<div class="shop-sub">Standardausführung</div>'}
+        <div class="mono" id="bsp-${p.id}" style="font-weight:700">${priceText}</div>
+        ${choice}
         <div class="qty"><button type="button" onclick="bsStep('${p.id}',-1)" aria-label="Weniger">−</button><input id="bsq-${p.id}" type="number" min="1" max="1000" value="${k.q||1}"/><button type="button" onclick="bsStep('${p.id}',1)" aria-label="Mehr">＋</button></div>
         <button class="btn btn-primary btn-sm" onclick="bsAddToCart('${p.id}')">In den Warenkorb</button>
       </div>
@@ -4843,6 +4903,7 @@ function bsStep(id,d){
 function bsAddToCart(id){
   const qty=Math.max(1, Math.min(1000, parseInt(document.getElementById('bsq-'+id)?.value)||1));
   const w=(document.getElementById('bsw-'+id)?.value||'').trim();
+  if(PROD_MAP[id].variantLabel && bsVariants(id).length && !w){ showToast(`Bitte zuerst ${PROD_MAP[id].variantLabel} wählen.`,'⚠'); return; }
   const ex=bsCart.find(l=>l.prod===id && l.wunsch===w);
   if(ex) ex.stueck=Math.min(1000, ex.stueck+qty); else bsCart.push({uid:Date.now()+Math.random(), prod:id, stueck:qty, wunsch:w});
   const q=document.getElementById('bsq-'+id); if(q) q.value=1;
@@ -4889,21 +4950,13 @@ function renderBsCart(){
 }
 function renderBsSuppliers(){
   const wrap=document.getElementById('bs-suppliers'); if(!wrap) return;
-  const max=bsMax(), sup=bsSuppliers(), full=bsSelected.size>=max;
-  const c=document.getElementById('bs-counter');
-  if(c){ c.textContent=`${bsSelected.size} von max. ${max} gewählt`; c.classList.toggle('full', full); }
+  const u=bsSuppliers().find(x=>x.id===bsShopSup());
+  const c=document.getElementById('bs-counter'); if(c) c.textContent='';
+  const prices=bsCart.map(l=>bsPrice(l.prod,l.wunsch));
+  const total=bsCart.reduce((n,l,i)=>n+l.stueck*(prices[i]||0),0);
   const sm=document.getElementById('bs-summary');
-  if(sm) sm.textContent=`${bsCartQty()} Artikel · ${bsSelected.size} Lieferant${bsSelected.size===1?'':'en'}`;
-  if(!sup.length){ wrap.innerHTML='<div class="ps">Es sind noch keine Lieferanten verfügbar.</div>'; return; }
-  wrap.innerHTML=sup.map(u=>{
-    const on=bsSelected.has(u.id), dis=!on && full;
-    return `<label class="bs-pick${on?' sel':''}${dis?' dis':''}"><input type="checkbox" ${on?'checked':''} ${dis?'disabled':''} onchange="toggleBsSupplier('${u.id}', this.checked)"/><span>◆ ${escapeHtml(u.username)}</span></label>`;
-  }).join('');
-}
-function toggleBsSupplier(id,on){
-  if(on){ if(bsSelected.size>=bsMax()){ showToast(`Maximal ${bsMax()} Lieferanten pro Bestellung.`,'⚠'); renderBsSuppliers(); return; } bsSelected.add(id); }
-  else bsSelected.delete(id);
-  renderBsSuppliers();
+  if(sm) sm.textContent=`${bsCartQty()} Artikel`+(bsCart.length && prices.every(x=>x!==null) ? ` · ${fmtPrice(total)}` : '');
+  wrap.innerHTML = u ? `<div class="ps">◆ ${escapeHtml(u.username)}</div>` : '<div class="ps">Kein Lieferant gewählt.</div>';
 }
 function openBsModal(){
   renderBsCart();
@@ -4912,7 +4965,8 @@ function openBsModal(){
 async function submitBsBestellung(){
   if(!bsCart.length){ showToast('Dein Warenkorb ist leer.','⚠'); return; }
   if(!bsSelected.size){ showToast('Bitte mindestens einen Lieferanten auswählen.','⚠'); return; }
-  if(bsSelected.size>bsMax()){ showToast(`Maximal ${bsMax()} Lieferanten pro Bestellung.`,'⚠'); return; }
+  const offered=new Set(bsAssortment().map(p=>p.id));
+  if(bsCart.some(l=>!offered.has(l.prod))){ showToast('Ein Artikel wird nicht mehr angeboten. Bitte entferne ihn.','⚠'); return; }
   const btn=document.getElementById('bs-submit-btn'); btn.disabled=true; btn.style.opacity=.6;
   const items=bsCart.map(l=>({prod:l.prod, stueck:l.stueck, wunsch:l.wunsch}));
   const notiz=document.getElementById('bs-notiz').value.trim()||null;
@@ -4920,7 +4974,7 @@ async function submitBsBestellung(){
   btn.disabled=false; btn.style.opacity=1;
   if(error){ showToast(error.message || 'Bestellung konnte nicht gesendet werden.','⚠'); return; }
   const n=bsSelected.size;
-  bsCart=[]; bsSelected=new Set(); document.getElementById('bs-notiz').value='';
+  bsCart=[]; document.getElementById('bs-notiz').value='';
   closeModal('bsbestellung');
   await loadAllData();
   const mine=S.bestellungen.filter(b=>b.userId===currentUserId && b.fuerLieferant).sort((a,b)=>b.id-a.id);
@@ -6571,7 +6625,7 @@ function renderLbItems(){
     const sub=fmt(lbItemPrice(it)*(it.stueck||1));
     return `<div class="oi">
       <select onchange="updateLbItem(${it.uid},'prod',this.value)">
-        ${PRODUCTS.map(p=>{
+        ${BASE_PRODUCTS.map(p=>{
           if(hasVariant(p.id)) return `<option value="${p.id}"${p.id===it.prod?' selected':''}>${p.icon} ${p.name} — ${p.variantLabel} wählen</option>`;
           return `<option value="${p.id}"${p.id===it.prod?' selected':''}>${p.icon} ${p.name} — ${fmt(S.lieferantPreise[p.id]||0)}</option>`;
         }).join('')}
@@ -10208,11 +10262,17 @@ function decorateOrders(){
     const m=(g.querySelector('.bs-group-head')?.textContent||'').match(/#(\d+)/); if(!m) return;
     const d=document.createElement('div'); d.className='bs-again'; d.innerHTML=`<button type="button" class="btn btn-ghost btn-sm" onclick="bsReorder(${m[1]})">↻ Nochmal bestellen</button>`; g.appendChild(d); });
 }
-window.bsReorder=nr=>{
+window.bsReorder=async nr=>{
   const b=S.bestellungen.find(x=>x.id===nr); if(!b) return;
+  await bsSelectSupplier(b.lieferantId);
+  if(bsShopSup()!==b.lieferantId) return;
+  await loadShopPreise();
+  const offered=new Set(bsAssortment().map(p=>p.id)); let skipped=0;
   (b.items||[]).forEach(it=>{ const w=(it.wunsch||'').trim(), ex=bsCart.find(l=>l.prod===it.prod&&l.wunsch===w);
+    if(!offered.has(it.prod)){ skipped++; return; }
     if(ex) ex.stueck=Math.min(1000,ex.stueck+it.stueck); else bsCart.push({uid:Date.now()+Math.random(),prod:it.prod,stueck:it.stueck,wunsch:w}); });
-  setBsTab('shop'); renderBsShop(); updateBsCartBadge(); showToast('Die Artikel liegen wieder im Warenkorb. 🛒');
+  setBsTab('shop'); renderBsShop(); updateBsCartBadge();
+  showToast(skipped ? 'Nicht mehr angebotene Artikel wurden ausgelassen.' : 'Die Artikel liegen wieder im Warenkorb. 🛒');
 };
 const rs=window.renderBsShop; window.renderBsShop=function(){ const r=rs.apply(this,arguments); try{decorateShop();}catch(e){} return r; };
 const ro=window.renderBsOrders; window.renderBsOrders=function(){ const r=ro.apply(this,arguments); try{decorateOrders();bsDecorateNew();}catch(e){} return r; };
