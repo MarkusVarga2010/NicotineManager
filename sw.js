@@ -1,6 +1,6 @@
 // NicoFlow Service Worker
 // Versionsnummer hochzählen, wenn sich index.html / Assets ändern -> erzwingt Update beim nächsten Start.
-const APP_VERSION = '17.0.0'; // Besteller registrieren sich mit Vor- und Nachname
+const APP_VERSION = '17.2.0'; // Besteller registrieren sich mit Vor- und Nachname
 const CACHE_NAME = 'nicoflow-' + APP_VERSION;
 const ASSETS = [
   './',

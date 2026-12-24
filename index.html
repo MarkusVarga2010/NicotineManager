@@ -2583,6 +2583,15 @@ create policy "eigenverbrauch eigener user"
 
     <!-- EINSTELLUNGEN -->
     <div class="page" id="page-einstellungen">
+      <div class="set-card sg full" id="wart-card" style="display:none;margin-bottom:16px">
+        <h3 style="margin-bottom:8px">🔧 Wartungshinweis an alle</h3>
+        <textarea id="wart-text" rows="3" maxlength="500" placeholder="z.B. Wartungsarbeiten heute von 20 bis 22 Uhr." style="width:100%;resize:vertical"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <button class="btn btn-primary btn-sm" onclick="saveWartung(true)">🔒 App für alle sperren</button>
+          <button class="btn btn-ghost btn-sm" onclick="saveWartung(false)">Wieder freigeben</button>
+        </div>
+        <div class="ps" id="wart-status" style="margin-top:8px"></div>
+      </div>
       <div class="ph"><div><div class="ph-eyebrow" data-i18n="page.einstellungen.eyebrow">Konfiguration</div><div class="pt" data-i18n="page.einstellungen.title">Einstellungen</div><div class="ps" data-i18n="page.einstellungen.sub">App konfigurieren und Konto verwalten</div></div></div>
       <div class="set-card sg full" id="set-card-studio" style="margin-bottom:16px">
         <div class="sch"><div class="sch-ic"><svg class="svg-ic"><use href="#ic-palette"/></svg></div><div><h3>Design-Studio</h3><p>Gestalte NicoFlow nach deinem Geschmack. Änderungen gelten sofort und werden auf diesem Gerät gespeichert.</p></div></div>
@@ -4819,6 +4828,14 @@ async function loadShopPreise(){
   const sup=bsShopSup(); if(!sup || shopPreiseCache[sup]!==undefined) return;
   let res;
   try{ res=await sb.rpc('shop_preise', { p_lieferant:sup }); }catch(e){ res={error:e}; }
+  try{
+    const v=await sb.rpc('shop_varianten', { p_lieferant:sup });
+    if(!v.error){
+      const map={};
+      (v.data||[]).forEach(r=>(map[r.produkt_id]=map[r.produkt_id]||[]).push({name:r.name, preis:Number(r.preis), bildUrl:r.bild_url||null}));
+      S.shopVarianten[sup]=map;
+    }
+  }catch(e){}
   shopPreiseCache[sup] = res.error ? null : Object.fromEntries((res.data||[]).map(r=>[r.produkt_id, Number(r.preis)]));
   renderBsShop();
 }
@@ -5256,7 +5273,7 @@ async function submitForcedPassword(){
 let editUserId=null;
 function onEuRoleChange(){
   const r=document.getElementById('eu-role').value;
-  document.getElementById('eu-max-wrap').style.display = r==='besteller' ? '' : 'none';
+  document.getElementById('eu-max-wrap').style.display = 'none';
   document.getElementById('eu-linked-wrap').style.display = r==='besteller' ? 'none' : '';
 }
 function openEditUser(id){
@@ -9068,7 +9085,7 @@ function renderUserList(){
   const row=u=>{
     const linkOpts=specials.filter(s2=>s2.id!==u.id && !linkCycle(u.id,s2.id)).map(s2=>`<option value="${s2.id}" ${u.linked_to===s2.id?'selected':''}>${escapeHtml(s2.username)}</option>`).join('');
     const ctrl = u.role==='besteller'
-      ? `<label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink-soft)" title="Maximale Anzahl Lieferanten pro Bestellung">Max. Lieferanten
+      ? `<label style="display:none" title="Maximale Anzahl Lieferanten pro Bestellung">Max. Lieferanten
           <input type="number" min="1" max="50" value="${u.max_lieferanten||3}" style="width:62px;font-size:11px;padding:5px 8px" onchange="setMaxLieferanten('${u.id}', this.value)"/></label>`
       : (u.role==='user'||u.role==='special')
       ? `<select style="width:auto;min-width:130px;font-size:11px;padding:5px 8px" onchange="setUserLink('${u.id}', this.value)"><option value="">Keine Verknüpfung</option>${linkOpts}</select>` : '';
@@ -10469,6 +10486,61 @@ function sqlHint(){
 const rs=window.renderSettings; window.renderSettings=function(){ const r=rs.apply(this,arguments); try{ groups(); anzeige(); sqlHint(); buildNav(); }catch(e){} return r; };
 let tmo=null; new MutationObserver(()=>{ clearTimeout(tmo); tmo=setTimeout(()=>{ try{ buildNav(); }catch(e){} },80); }).observe(page,{subtree:true,attributes:true,attributeFilter:['style']});
 if(typeof window.setLang==='function'){ const sl=window.setLang; window.setLang=function(){ const r=sl.apply(this,arguments); try{ anzeige(); }catch(e){} return r; }; }
+})();
+</script>
+<script>
+(function(){
+/* Wartungsmodus: Admin schreibt den Hinweis, alle anderen Angemeldeten sind gesperrt. */
+let timer=null;
+// Vollbild-Sperre mit großem Logo. Admins bleiben frei, damit sie den Hinweis ausschalten können.
+let blocked=[];
+function lockScreen(text){
+  let o=document.getElementById('wart-lock');
+  if(!text){
+    if(o) o.remove();
+    blocked.forEach(e=>e.inert=false); blocked=[];
+    return;
+  }
+  if(!o){
+    o=document.createElement('div'); o.id='wart-lock'; o.setAttribute('role','alertdialog'); o.setAttribute('aria-label','Wartungsarbeiten');
+    o.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#0A0B14;color:#fff;display:flex;overflow:auto;padding:32px 24px';
+    const logo=(document.querySelector('.login-logo')?.innerHTML||'').replace(/id="/g,'id="wl-').replace(/url\(#/g,'url(#wl-').replace(/href="#/g,'href="#wl-');
+    o.innerHTML='<div style="margin:auto;text-align:center;max-width:480px"><div id="wart-logo" style="width:min(60vw,240px);margin:0 auto 28px">'+logo+'</div><div style="font-size:24px;font-weight:700;margin-bottom:12px">Wartungsarbeiten</div><div id="wart-msg" style="font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere"></div><button type="button" class="btn btn-ghost" style="margin-top:28px;color:#fff" onclick="doLogout()">⏻ Abmelden</button></div>';
+    document.body.appendChild(o);
+  }
+  o.querySelector('#wart-msg').textContent=text;
+  [...document.body.children].forEach(e=>{ if(e!==o && !e.inert){ e.inert=true; blocked.push(e); } });
+}
+async function load(){
+  if(!currentUserId){ lockScreen(''); return; }
+  const { data, error }=await sb.from('app_hinweis').select('text,aktiv').eq('id',1).maybeSingle();
+  if(!currentUserId) return;
+  const admin=currentRole()==='admin', text=(!error && data?.aktiv) ? data.text : '';
+  lockScreen(admin ? '' : text);
+  const st=document.getElementById('wart-status');
+  if(st) st.textContent = error ? 'Bitte zuerst wartung.sql in Supabase ausführen.' : text ? 'Aktiv: Alle außer Admins sind gesperrt.' : 'Zurzeit kein Hinweis aktiv.';
+  return data;
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && currentUserId) load(); });
+window.addEventListener('keydown',e=>{ if(document.getElementById('wart-lock') && e.key!=='Tab' && !e.target.closest?.('#wart-lock')) e.stopImmediatePropagation(); },true);
+window.saveWartung=async aktiv=>{
+  const text=document.getElementById('wart-text').value.trim();
+  if(aktiv && !text){ showToast('Bitte zuerst einen Text schreiben.','⚠'); return; }
+  const { error }=await sb.from('app_hinweis').upsert({ id:1, text, aktiv });
+  if(error){ showToast('Nicht gespeichert. Wurde wartung.sql ausgeführt?','⚠'); return; }
+  showToast(aktiv?'App ist gesperrt ✓':'App ist wieder frei ✓'); load();
+};
+const login=window.onLoggedIn;
+window.onLoggedIn=async function(){
+  const r=await login.apply(this,arguments);
+  const admin=!!currentUserId && currentRole()==='admin';
+  document.getElementById('wart-card').style.display=admin?'':'none';
+  const d=await load(); if(admin) document.getElementById('wart-text').value=d?.text||'';
+  clearInterval(timer); timer=setInterval(()=>{ if(!document.hidden) load(); }, 30000);
+  return r;
+};
+const logout=window.doLogout;
+window.doLogout=async function(){ clearInterval(timer); lockScreen(''); return logout.apply(this,arguments); };
 })();
 </script>
 </body>
