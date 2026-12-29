@@ -2589,7 +2589,8 @@ create policy "eigenverbrauch eigener user"
           <label class="fl" style="flex:1;min-width:130px">Urlaub von<input type="date" id="ank-von"/></label>
           <label class="fl" style="flex:1;min-width:130px">Urlaub bis<input type="date" id="ank-bis"/></label>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+        <div style="margin-top:8px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button type="button" class="chip" title="Es gelten neue Preise. Bitte beachte die Preise im Shop." onclick="document.getElementById('ank-preis').value=this.title">Neue Preise</button><button type="button" class="chip" title="Einige Produkte werden teurer." onclick="document.getElementById('ank-preis').value=this.title">Teurer</button><button type="button" class="chip" title="Einige Produkte werden günstiger." onclick="document.getElementById('ank-preis').value=this.title">Günstiger</button></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
           <label class="fl" style="flex:1;min-width:130px">Preisänderung ab<input type="date" id="ank-ab"/></label>
           <label class="fl" style="flex:3;min-width:180px">Was ändert sich?<input id="ank-preis" maxlength="300" placeholder="z.B. Pods kosten dann 6 €"/></label>
         </div>
@@ -2598,6 +2599,7 @@ create policy "eigenverbrauch eigener user"
       </div>
       <div class="set-card sg full" id="wart-card" style="display:none;margin-bottom:16px">
         <h3 style="margin-bottom:8px">🔧 Wartung oder Störung melden</h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><button type="button" class="chip" title="Wir führen gerade Wartungsarbeiten durch. Bitte versuche es später noch einmal." onclick="document.getElementById('wart-text').value=this.title">🔧 Wartung</button><button type="button" class="chip" title="Aufgrund einer Störung kann es zu Einschränkungen kommen." onclick="document.getElementById('wart-text').value=this.title">⚠ Störung</button><button type="button" class="chip" title="Die Störung ist behoben. Danke für deine Geduld!" onclick="document.getElementById('wart-text').value=this.title">✅ Behoben</button><button type="button" class="chip" title="Derzeit kann es zu längeren Lieferzeiten kommen." onclick="document.getElementById('wart-text').value=this.title">🚚 Lieferzeiten</button><button type="button" class="chip" title="Einige Produkte sind momentan ausverkauft." onclick="document.getElementById('wart-text').value=this.title">📦 Ausverkauft</button><button type="button" class="chip" title="Neue Produkte sind jetzt im Shop." onclick="document.getElementById('wart-text').value=this.title">🆕 Neu im Shop</button><button type="button" class="chip" title="Das Team wünscht einen guten Rutsch und ein gutes neues Jahr!" onclick="document.getElementById('wart-text').value=this.title">🎆 Neujahr</button><button type="button" class="chip" title="Das Team wünscht frohe Weihnachten!" onclick="document.getElementById('wart-text').value=this.title">🎄 Weihnachten</button><button type="button" class="chip" title="Das Team wünscht frohe Ostern!" onclick="document.getElementById('wart-text').value=this.title">🐣 Ostern</button><button type="button" class="chip" title="Das Team wünscht einen schönen Sommer!" onclick="document.getElementById('wart-text').value=this.title">☀ Sommer</button><button type="button" class="chip" title="Danke für deine Treue!" onclick="document.getElementById('wart-text').value=this.title">🙏 Danke</button></div>
         <textarea id="wart-text" rows="3" maxlength="500" placeholder="z.B. Wartungsarbeiten heute von 20 bis 22 Uhr." style="width:100%;resize:vertical"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
           <button class="btn btn-primary btn-sm" onclick="saveWartung('stoerung')">⚠ Störung melden (App bleibt nutzbar)</button>
@@ -2605,13 +2607,8 @@ create policy "eigenverbrauch eigener user"
           <button class="btn btn-ghost btn-sm" onclick="saveWartung('')">Hinweis beenden / freigeben</button>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-          <select id="wart-gruss" aria-label="Gruß auswählen" style="flex:1;min-width:200px">
-            <option>Das Team wünscht ein gutes neues Jahr!</option>
-            <option>Das Team wünscht frohe Weihnachten!</option>
-            <option>Das Team wünscht frohe Ostern!</option>
-            <option>Das Team wünscht einen schönen Sommer!</option>
-          </select>
-          <button class="btn btn-ghost btn-sm" onclick="saveWartung('gruss')">🎉 Gruß an alle senden</button>
+          
+          <button class="btn btn-ghost btn-sm" onclick="saveWartung('gruss')">🎉 Als Gruß oder Info senden (App bleibt nutzbar)</button>
         </div>
         <div class="ps" id="wart-status" style="margin-top:8px"></div>
       </div>
@@ -10570,7 +10567,7 @@ window.saveWartung=async art=>{
   const aktiv=!!art;
   let text=document.getElementById('wart-text').value.trim();
   if(art==='stoerung' && !text) text=STOERUNG_TEXT;
-  if(art==='gruss') text=document.getElementById('wart-gruss').value;
+  
   if(aktiv && !text){ showToast('Bitte zuerst einen Text schreiben.','⚠'); return; }
   const { error }=await sb.from('app_hinweis').upsert({ id:1, text: art==='stoerung' ? STOERUNG+text : art==='gruss' ? '[gruss]'+text : text, aktiv });
   if(error){ showToast('Nicht gespeichert. Wurde wartung.sql ausgeführt?','⚠'); return; }
