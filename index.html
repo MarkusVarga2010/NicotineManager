@@ -2583,6 +2583,19 @@ create policy "eigenverbrauch eigener user"
 
     <!-- EINSTELLUNGEN -->
     <div class="page" id="page-einstellungen">
+      <div class="set-card sg full" id="ank-card" style="display:none;margin-bottom:16px">
+        <h3 style="margin-bottom:8px">📣 Ankündigungen für deine Kunden</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <label class="fl" style="flex:1;min-width:130px">Urlaub von<input type="date" id="ank-von"/></label>
+          <label class="fl" style="flex:1;min-width:130px">Urlaub bis<input type="date" id="ank-bis"/></label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <label class="fl" style="flex:1;min-width:130px">Preisänderung ab<input type="date" id="ank-ab"/></label>
+          <label class="fl" style="flex:3;min-width:180px">Was ändert sich?<input id="ank-preis" maxlength="300" placeholder="z.B. Pods kosten dann 6 €"/></label>
+        </div>
+        <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="saveAnkuendigung()">Speichern</button>
+        <div class="ps" style="margin-top:8px">Zum Entfernen die Felder leeren und speichern.</div>
+      </div>
       <div class="set-card sg full" id="wart-card" style="display:none;margin-bottom:16px">
         <h3 style="margin-bottom:8px">🔧 Wartung oder Störung melden</h3>
         <textarea id="wart-text" rows="3" maxlength="500" placeholder="z.B. Wartungsarbeiten heute von 20 bis 22 Uhr." style="width:100%;resize:vertical"></textarea>
@@ -2590,6 +2603,15 @@ create policy "eigenverbrauch eigener user"
           <button class="btn btn-primary btn-sm" onclick="saveWartung('stoerung')">⚠ Störung melden (App bleibt nutzbar)</button>
           <button class="btn btn-primary btn-sm" onclick="saveWartung('wartung')">🔒 App für alle sperren</button>
           <button class="btn btn-ghost btn-sm" onclick="saveWartung('')">Hinweis beenden / freigeben</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+          <select id="wart-gruss" aria-label="Gruß auswählen" style="flex:1;min-width:200px">
+            <option>Das Team wünscht ein gutes neues Jahr!</option>
+            <option>Das Team wünscht frohe Weihnachten!</option>
+            <option>Das Team wünscht frohe Ostern!</option>
+            <option>Das Team wünscht einen schönen Sommer!</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="saveWartung('gruss')">🎉 Gruß an alle senden</button>
         </div>
         <div class="ps" id="wart-status" style="margin-top:8px"></div>
       </div>
@@ -10498,7 +10520,8 @@ let blocked=[];
 // Störungen werden mit dieser Markierung vor dem Text gespeichert.
 const STOERUNG='[stoerung]';
 const STOERUNG_TEXT='Aufgrund einer Störung kann es zu Einschränkungen kommen.';
-function noticeBar(text){
+let grussWeg='';
+function noticeBar(text, gruss){
   let b=document.getElementById('wart-banner');
   if(!text){ b?.remove(); return; }
   if(!b){
@@ -10506,7 +10529,11 @@ function noticeBar(text){
     b.style.cssText='position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:900;background:#8a5a00;color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;text-align:center;white-space:pre-wrap;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none';
     document.body.appendChild(b);
   }
-  b.textContent='⚠ '+text;
+  b.style.pointerEvents=gruss?'auto':'none';
+  b.style.cursor=gruss?'pointer':'';
+  b.style.background=gruss?'#1f6f54':'#8a5a00';
+  b.textContent=gruss ? '🎉 '+text+'  ✕' : '⚠ '+text;
+  b.onclick=gruss ? ()=>{ grussWeg=text; b.remove(); } : null;
 }
 function lockScreen(text){
   let o=document.getElementById('wart-lock');
@@ -10530,11 +10557,11 @@ async function load(){
   const { data, error }=await sb.from('app_hinweis').select('text,aktiv').eq('id',1).maybeSingle();
   if(!currentUserId) return;
   const admin=currentRole()==='admin', text=(!error && data?.aktiv) ? data.text : '';
-  const stoerung=text.startsWith(STOERUNG), msg=stoerung ? text.slice(STOERUNG.length) : text;
-  lockScreen(admin || stoerung ? '' : msg);
-  noticeBar(stoerung ? msg : '');
+  const stoerung=text.startsWith(STOERUNG), gruss=text.startsWith('[gruss]'), msg=text.replace(/^\[(stoerung|gruss)\]/,'');
+  lockScreen(admin || stoerung || gruss ? '' : msg);
+  noticeBar(stoerung || (gruss && msg!==grussWeg) ? msg : '', gruss);
   const st=document.getElementById('wart-status');
-  if(st) st.textContent = error ? 'Bitte zuerst wartung.sql in Supabase ausführen.' : stoerung ? 'Aktiv: Störungshinweis, die App bleibt nutzbar.' : text ? 'Aktiv: Alle außer Admins sind gesperrt.' : 'Zurzeit kein Hinweis aktiv.';
+  if(st) st.textContent = error ? 'Bitte zuerst wartung.sql in Supabase ausführen.' : gruss ? 'Aktiv: Gruß an alle.' : stoerung ? 'Aktiv: Störungshinweis, die App bleibt nutzbar.' : text ? 'Aktiv: Alle außer Admins sind gesperrt.' : 'Zurzeit kein Hinweis aktiv.';
   return data;
 }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && currentUserId) load(); });
@@ -10543,22 +10570,84 @@ window.saveWartung=async art=>{
   const aktiv=!!art;
   let text=document.getElementById('wart-text').value.trim();
   if(art==='stoerung' && !text) text=STOERUNG_TEXT;
+  if(art==='gruss') text=document.getElementById('wart-gruss').value;
   if(aktiv && !text){ showToast('Bitte zuerst einen Text schreiben.','⚠'); return; }
-  const { error }=await sb.from('app_hinweis').upsert({ id:1, text: art==='stoerung' ? STOERUNG+text : text, aktiv });
+  const { error }=await sb.from('app_hinweis').upsert({ id:1, text: art==='stoerung' ? STOERUNG+text : art==='gruss' ? '[gruss]'+text : text, aktiv });
   if(error){ showToast('Nicht gespeichert. Wurde wartung.sql ausgeführt?','⚠'); return; }
-  showToast(art==='stoerung'?'Störung wird angezeigt ✓':aktiv?'App ist gesperrt ✓':'Hinweis beendet ✓'); load();
+  showToast(art==='gruss'?'Gruß wird angezeigt ✓':art==='stoerung'?'Störung wird angezeigt ✓':aktiv?'App ist gesperrt ✓':'Hinweis beendet ✓'); load();
 };
 const login=window.onLoggedIn;
 window.onLoggedIn=async function(){
   const r=await login.apply(this,arguments);
   const admin=!!currentUserId && currentRole()==='admin';
   document.getElementById('wart-card').style.display=admin?'':'none';
-  const d=await load(); if(admin) document.getElementById('wart-text').value=(d?.text||'').replace(STOERUNG,'');
+  const d=await load(); if(admin) document.getElementById('wart-text').value=(d?.text||'').startsWith('[gruss]') ? '' : (d?.text||'').replace(STOERUNG,'');
   clearInterval(timer); timer=setInterval(()=>{ if(!document.hidden) load(); }, 30000);
   return r;
 };
 const logout=window.doLogout;
 window.doLogout=async function(){ clearInterval(timer); lockScreen(''); noticeBar(''); return logout.apply(this,arguments); };
+})();
+</script>
+<script>
+(function(){
+/* Urlaub und Preisänderung: Lieferant schreibt, seine Kunden und Besteller sehen es. */
+const day=d=>d ? d.split('-').reverse().join('.') : '';
+const today=()=>new Date().toLocaleDateString('sv-SE');
+function texts(r){
+  const out=[];
+  if(r?.urlaub_bis && r.urlaub_bis>=today()) out.push(`🏖 Urlaub ${r.urlaub_von?'von '+day(r.urlaub_von)+' ':''}bis ${day(r.urlaub_bis)}. Bestellungen werden erst danach bearbeitet.`);
+  if(r?.preis_text) out.push(`💶 Preisänderung${r.preis_ab?' ab '+day(r.preis_ab):''}: ${r.preis_text}`);
+  return out;
+}
+function box(id, pageId, lines){
+  let b=document.getElementById(id);
+  const page=document.getElementById(pageId);
+  if(!b && page){ b=document.createElement('div'); b.id=id; b.style.cssText='background:var(--paper3);border-left:4px solid #c78a12;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px;white-space:pre-wrap'; page.prepend(b); }
+  if(!b) return;
+  b.textContent=lines.join('\n'); b.style.display=lines.length?'block':'none';
+}
+async function read(userId){
+  if(!userId) return null;
+  const { data }=await sb.from('lieferant_hinweis').select('*').eq('user_id',userId).maybeSingle();
+  return data;
+}
+let asked=0;
+async function show(){
+  const n=++asked;
+  const besteller=!!currentUserId && currentRole()==='besteller';
+  const sup=!currentUserId ? null : besteller ? bsShopSup() : M.profile?.linked_to;
+  const lines=texts(await read(sup));
+  if(n!==asked) return;
+  box('ank-shop','page-besteller', besteller ? lines : []);
+  box('ank-dash','page-dashboard', besteller ? [] : lines);
+}
+window.saveAnkuendigung=async()=>{
+  const v=id=>document.getElementById(id).value.trim()||null;
+  const row={ user_id:currentUserId, urlaub_von:v('ank-von'), urlaub_bis:v('ank-bis'), preis_ab:v('ank-ab'), preis_text:v('ank-preis') };
+  if(row.urlaub_von && !row.urlaub_bis){ showToast('Bitte auch „Urlaub bis“ eintragen.','⚠'); return; }
+  if(row.urlaub_von && row.urlaub_von>row.urlaub_bis){ showToast('Das Urlaubsende liegt vor dem Beginn.','⚠'); return; }
+  const { error }=await sb.from('lieferant_hinweis').upsert(row);
+  showToast(error?'Nicht gespeichert. Wurde ankuendigungen.sql ausgeführt?':'Ankündigung gespeichert ✓', error?'⚠':undefined);
+};
+const shop=window.renderBsShop;
+let lastSup;
+window.renderBsShop=function(){
+  const r=shop.apply(this,arguments);
+  if(bsShopSup()!==lastSup){ lastSup=bsShopSup(); show(); }
+  return r;
+};
+const login=window.onLoggedIn;
+window.onLoggedIn=async function(){
+  lastSup=undefined;
+  const r=await login.apply(this,arguments);
+  const special=!!currentUserId && currentRole()==='special';
+  document.getElementById('ank-card').style.display=special?'':'none';
+  const own=special ? await read(currentUserId) : null;
+  [['ank-von','urlaub_von'],['ank-bis','urlaub_bis'],['ank-ab','preis_ab'],['ank-preis','preis_text']].forEach(([id,k])=>document.getElementById(id).value=own?.[k]||'');
+  await show();
+  return r;
+};
 })();
 </script>
 </body>
