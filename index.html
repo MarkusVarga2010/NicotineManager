@@ -2584,11 +2584,12 @@ create policy "eigenverbrauch eigener user"
     <!-- EINSTELLUNGEN -->
     <div class="page" id="page-einstellungen">
       <div class="set-card sg full" id="wart-card" style="display:none;margin-bottom:16px">
-        <h3 style="margin-bottom:8px">🔧 Wartungshinweis an alle</h3>
+        <h3 style="margin-bottom:8px">🔧 Wartung oder Störung melden</h3>
         <textarea id="wart-text" rows="3" maxlength="500" placeholder="z.B. Wartungsarbeiten heute von 20 bis 22 Uhr." style="width:100%;resize:vertical"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-          <button class="btn btn-primary btn-sm" onclick="saveWartung(true)">🔒 App für alle sperren</button>
-          <button class="btn btn-ghost btn-sm" onclick="saveWartung(false)">Wieder freigeben</button>
+          <button class="btn btn-primary btn-sm" onclick="saveWartung('stoerung')">⚠ Störung melden (App bleibt nutzbar)</button>
+          <button class="btn btn-primary btn-sm" onclick="saveWartung('wartung')">🔒 App für alle sperren</button>
+          <button class="btn btn-ghost btn-sm" onclick="saveWartung('')">Hinweis beenden / freigeben</button>
         </div>
         <div class="ps" id="wart-status" style="margin-top:8px"></div>
       </div>
@@ -10494,6 +10495,19 @@ if(typeof window.setLang==='function'){ const sl=window.setLang; window.setLang=
 let timer=null;
 // Vollbild-Sperre mit großem Logo. Admins bleiben frei, damit sie den Hinweis ausschalten können.
 let blocked=[];
+// Störungen werden mit dieser Markierung vor dem Text gespeichert.
+const STOERUNG='[stoerung]';
+const STOERUNG_TEXT='Aufgrund einer Störung kann es zu Einschränkungen kommen.';
+function noticeBar(text){
+  let b=document.getElementById('wart-banner');
+  if(!text){ b?.remove(); return; }
+  if(!b){
+    b=document.createElement('div'); b.id='wart-banner'; b.setAttribute('role','status');
+    b.style.cssText='position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:900;background:#8a5a00;color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;text-align:center;white-space:pre-wrap;box-shadow:0 6px 20px rgba(0,0,0,.3);pointer-events:none';
+    document.body.appendChild(b);
+  }
+  b.textContent='⚠ '+text;
+}
 function lockScreen(text){
   let o=document.getElementById('wart-lock');
   if(!text){
@@ -10512,35 +10526,39 @@ function lockScreen(text){
   [...document.body.children].forEach(e=>{ if(e!==o && !e.inert){ e.inert=true; blocked.push(e); } });
 }
 async function load(){
-  if(!currentUserId){ lockScreen(''); return; }
+  if(!currentUserId){ lockScreen(''); noticeBar(''); return; }
   const { data, error }=await sb.from('app_hinweis').select('text,aktiv').eq('id',1).maybeSingle();
   if(!currentUserId) return;
   const admin=currentRole()==='admin', text=(!error && data?.aktiv) ? data.text : '';
-  lockScreen(admin ? '' : text);
+  const stoerung=text.startsWith(STOERUNG), msg=stoerung ? text.slice(STOERUNG.length) : text;
+  lockScreen(admin || stoerung ? '' : msg);
+  noticeBar(stoerung ? msg : '');
   const st=document.getElementById('wart-status');
-  if(st) st.textContent = error ? 'Bitte zuerst wartung.sql in Supabase ausführen.' : text ? 'Aktiv: Alle außer Admins sind gesperrt.' : 'Zurzeit kein Hinweis aktiv.';
+  if(st) st.textContent = error ? 'Bitte zuerst wartung.sql in Supabase ausführen.' : stoerung ? 'Aktiv: Störungshinweis, die App bleibt nutzbar.' : text ? 'Aktiv: Alle außer Admins sind gesperrt.' : 'Zurzeit kein Hinweis aktiv.';
   return data;
 }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && currentUserId) load(); });
 window.addEventListener('keydown',e=>{ if(document.getElementById('wart-lock') && e.key!=='Tab' && !e.target.closest?.('#wart-lock')) e.stopImmediatePropagation(); },true);
-window.saveWartung=async aktiv=>{
-  const text=document.getElementById('wart-text').value.trim();
+window.saveWartung=async art=>{
+  const aktiv=!!art;
+  let text=document.getElementById('wart-text').value.trim();
+  if(art==='stoerung' && !text) text=STOERUNG_TEXT;
   if(aktiv && !text){ showToast('Bitte zuerst einen Text schreiben.','⚠'); return; }
-  const { error }=await sb.from('app_hinweis').upsert({ id:1, text, aktiv });
+  const { error }=await sb.from('app_hinweis').upsert({ id:1, text: art==='stoerung' ? STOERUNG+text : text, aktiv });
   if(error){ showToast('Nicht gespeichert. Wurde wartung.sql ausgeführt?','⚠'); return; }
-  showToast(aktiv?'App ist gesperrt ✓':'App ist wieder frei ✓'); load();
+  showToast(art==='stoerung'?'Störung wird angezeigt ✓':aktiv?'App ist gesperrt ✓':'Hinweis beendet ✓'); load();
 };
 const login=window.onLoggedIn;
 window.onLoggedIn=async function(){
   const r=await login.apply(this,arguments);
   const admin=!!currentUserId && currentRole()==='admin';
   document.getElementById('wart-card').style.display=admin?'':'none';
-  const d=await load(); if(admin) document.getElementById('wart-text').value=d?.text||'';
+  const d=await load(); if(admin) document.getElementById('wart-text').value=(d?.text||'').replace(STOERUNG,'');
   clearInterval(timer); timer=setInterval(()=>{ if(!document.hidden) load(); }, 30000);
   return r;
 };
 const logout=window.doLogout;
-window.doLogout=async function(){ clearInterval(timer); lockScreen(''); return logout.apply(this,arguments); };
+window.doLogout=async function(){ clearInterval(timer); lockScreen(''); noticeBar(''); return logout.apply(this,arguments); };
 })();
 </script>
 </body>
