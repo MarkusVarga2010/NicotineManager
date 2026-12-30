@@ -2583,6 +2583,13 @@ create policy "eigenverbrauch eigener user"
 
     <!-- EINSTELLUNGEN -->
     <div class="page" id="page-einstellungen">
+      <div class="set-card sg full" id="treue-card" style="display:none;margin-bottom:16px">
+        <h3 style="margin-bottom:8px">⭐ Treuekarte</h3>
+        <div class="ps" style="margin-bottom:8px">Bitte erst rechtlich prüfen: Belohnungen bei Tabak- und Nikotinprodukten können verboten sein.</div>
+        <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="treue-aktiv" style="width:auto"/> Treuekarte für meine Kunden einschalten</label>
+        <input id="treue-text" maxlength="120" placeholder="Belohnung bei 10 Stempeln" style="margin-top:8px"/>
+        <button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="saveTreue()">Speichern</button>
+      </div>
       <div class="set-card sg full" id="ank-card" style="display:none;margin-bottom:16px">
         <h3 style="margin-bottom:8px">📣 Ankündigungen für deine Kunden</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -10693,6 +10700,119 @@ window.openOrderDetail=function(id){
   const r=detail.apply(this,arguments);
   const b=S.bestellungen.find(x=>x.id===id);
   document.getElementById('od-abhol-alle').style.display = b && openOnes(b).length>1 ? '' : 'none';
+  return r;
+};
+})();
+</script>
+<style>
+.tt-box{background:var(--paper3);border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:13px}
+.tt-box summary{cursor:pointer;font-weight:700}
+.tt-stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0;max-width:300px}
+.tt-stamps span{aspect-ratio:1;border:2px dashed var(--line2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+.tt-stamps span.on{border:2px solid #c78a12;animation:tt-pop .4s ease backwards}
+@keyframes tt-pop{from{transform:scale(0) rotate(-40deg)}}
+@media (prefers-reduced-motion:reduce){.tt-stamps span.on{animation:none}}
+</style>
+<script>
+(function(){
+/* Tacho (privat, nur auf diesem Gerät) und Treuekarte. */
+const key=()=>'nf-tacho-ziel-'+currentUserId;
+const getGoal=()=>{ try{ return Number(localStorage.getItem(key()))||0; }catch(e){ return 0; } };
+const month=(d,back)=>{ const x=new Date(d); x.setDate(1); x.setMonth(x.getMonth()-(back||0)); return x.getFullYear()+'-'+x.getMonth(); };
+const myOrders=()=>S.bestellungen.filter(b=>b.userId===currentUserId && b.fuerLieferant && !b.storniert);
+function stats(orders, now){
+  const inMonth=back=>orders.filter(b=>month(b.date)===month(now,back));
+  const sum=l=>l.reduce((a,b)=>a+displayTotal(b),0);
+  const last=Math.max(0,...orders.map(b=>new Date(b.date).getTime()));
+  return { spent:sum(inMonth(0)), pieces:inMonth(0).reduce((a,b)=>a+b.items.reduce((n,i)=>n+i.stueck,0),0),
+    prev:sum(inMonth(1)), prevCount:inMonth(1).length, days: last ? Math.max(0,Math.floor((now-last)/864e5)) : 0 };
+}
+function gauge(share){
+  const p=Math.min(1,share), col=share>1?'#e5484d':share>0.75?'#c78a12':'#29a383';
+  return `<svg viewBox="0 0 120 70" style="width:100%;max-width:240px;display:block;margin:8px auto" role="img" aria-label="${Math.round(share*100)} Prozent vom Monatsziel">
+    <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="var(--line2)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="${p*100} 100" opacity="${p?1:0}"/>
+    <text x="60" y="60" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${Math.round(share*100)}%</text></svg>`;
+}
+function tachoHtml(){
+  const st=stats(myOrders(), Date.now()), goal=getGoal();
+  const badges=[];
+  if(st.days>=7) badges.push('🌱 7 Tage ohne Bestellung');
+  if(st.days>=30) badges.push('🌳 30 Tage ohne Bestellung');
+  if(goal && st.prevCount && st.prev<=goal) badges.push('🏅 Letzter Monat unter dem Ziel');
+  if(st.prev>st.spent && st.prevCount) badges.push(`💰 Bisher ${fmtPrice(st.prev-st.spent)} weniger als im Vormonat`);
+  return `${goal?gauge(st.spent/goal):''}
+    <div>Diesen Monat bestellt: <b>${fmtPrice(st.spent)}</b> · ${st.pieces} Stück</div>
+    <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap"><input id="tt-goal" type="number" min="0" step="1" value="${goal||''}" placeholder="Monatsziel in €" aria-label="Monatsziel in Euro" style="flex:1;min-width:140px"/><button type="button" class="btn btn-ghost btn-sm" onclick="saveTachoGoal()">Ziel speichern</button></div>
+    <div>${badges.join('<br>')||'Noch keine Abzeichen.'}</div>
+    <div class="ps" style="margin-top:8px">Nur du siehst das Ziel. Es bleibt auf diesem Gerät. Unterstützung beim Aufhören: Rauchfrei Telefon 0800 810 013.</div>`;
+}
+let treue=null;
+function cardHtml(){
+  if(!treue?.treue_aktiv) return '';
+  const n=myOrders().filter(b=>b.lieferantId===treue.user_id && b.delivered && String(b.date).slice(0,10)>=(treue.treue_seit||'')).length;
+  const full=Math.floor(n/10), now=n && n%10===0 ? 10 : n%10;
+  return `<div class="tt-box"><b>⭐ Treuekarte · ${escapeHtml(usernameOf(treue.user_id))}</b>
+    <div class="tt-stamps">${Array.from({length:10},(_,i)=>`<span class="${i<now?'on':''}" style="animation-delay:${i*60}ms">${i<now?'⭐':''}</span>`).join('')}</div>
+    <div>${now} von 10 Stempeln${full?` · ${full} volle Karte${full>1?'n':''}`:''}</div>
+    <div class="ps">${escapeHtml(treue.treue_text||'')}</div></div>`;
+}
+const put=(el,h)=>{ if(el._h!==h){ el._h=h; el.innerHTML=h; } }; // unverändert = nicht neu zeichnen
+function draw(){
+  const besteller=!!currentUserId && currentRole()==='besteller';
+  const linked=!!currentUserId && !!M.profile?.linked_to;
+  [['tt-shop','page-besteller',besteller],['tt-dash','page-dashboard',!besteller && linked]].forEach(([id,pageId,on])=>{
+    let w=document.getElementById(id);
+    if(!w){ const page=document.getElementById(pageId); if(!page||!on) return; w=document.createElement('div'); w.id=id; w.innerHTML='<div class="tt-card"></div><details class="tt-box"><summary>🧭 Mein Tacho</summary><div class="tt-tacho"></div></details>'; page.prepend(w); }
+    w.style.display=on?'':'none';
+    if(on){ put(w.querySelector('.tt-card'),cardHtml()); put(w.querySelector('.tt-tacho'),tachoHtml()); }
+  });
+}
+window.saveTachoGoal=()=>{
+  const input=[...document.querySelectorAll('#tt-goal')].find(e=>e.offsetParent!==null)||document.getElementById('tt-goal');
+  try{ localStorage.setItem(key(), Math.max(0,Number(input.value)||0)); }catch(e){}
+  draw(); showToast('Ziel gespeichert ✓');
+};
+async function read(userId){
+  if(!userId) return null;
+  const { data }=await sb.from('lieferant_hinweis').select('*').eq('user_id',userId).maybeSingle();
+  return data;
+}
+let asked=0;
+async function refresh(){
+  const n=++asked;
+  const sup=!currentUserId ? null : currentRole()==='besteller' ? bsShopSup() : M.profile?.linked_to;
+  const data=await read(sup);
+  if(n!==asked) return;
+  treue=data; draw();
+}
+window.saveTreue=async()=>{
+  const aktiv=document.getElementById('treue-aktiv').checked;
+  const old=await read(currentUserId);
+  const { error }=await sb.from('lieferant_hinweis').upsert({ user_id:currentUserId, treue_aktiv:aktiv,
+    treue_text:document.getElementById('treue-text').value.trim()||null,
+    treue_seit: old?.treue_seit || new Date().toLocaleDateString('sv-SE') });
+  showToast(error?'Nicht gespeichert. Wurde treuekarte.sql ausgeführt?':'Gespeichert ✓', error?'⚠':undefined);
+};
+const shop=window.renderBsShop;
+let lastSup;
+window.renderBsShop=function(){
+  const r=shop.apply(this,arguments);
+  if(bsShopSup()!==lastSup){ lastSup=bsShopSup(); refresh(); } else draw();
+  return r;
+};
+const dash=window.renderDashboard;
+window.renderDashboard=function(){ const r=dash.apply(this,arguments); draw(); return r; };
+const login=window.onLoggedIn;
+window.onLoggedIn=async function(){
+  lastSup=undefined; treue=null;
+  const r=await login.apply(this,arguments);
+  const special=!!currentUserId && currentRole()==='special';
+  document.getElementById('treue-card').style.display=special?'':'none';
+  const own=special ? await read(currentUserId) : null;
+  document.getElementById('treue-aktiv').checked=!!own?.treue_aktiv;
+  document.getElementById('treue-text').value=own?.treue_text||'';
+  await refresh();
   return r;
 };
 })();
