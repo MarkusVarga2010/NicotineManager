@@ -3216,6 +3216,8 @@ alter table profiles add column if not exists adresse text;</pre>
       <button class="btn btn-ghost" onclick="closeModal('orderdetail');openSendung(currentDetailOrderId)">📍 Sendung</button>
       <button class="btn btn-ghost" onclick="shareTrackingLink()">🚚 Link teilen</button>
       <button class="btn btn-primary" id="od-lieferschein-btn" style="display:none" onclick="printLieferscheinFromDetail()">📦 Lieferschein herunterladen</button>
+      <button class="btn btn-ghost" onclick="printAbholschein(false)">🧾 Abholschein</button>
+      <button class="btn btn-ghost" id="od-abhol-alle" style="display:none" onclick="printAbholschein(true)">🧾 Abholschein (alle offenen)</button>
       <button class="btn btn-primary" id="od-rechnung-btn" onclick="printInvoiceFromDetail()">🖨 Rechnung herunterladen</button>
     </div>
   </div>
@@ -10643,6 +10645,54 @@ window.onLoggedIn=async function(){
   const own=special ? await read(currentUserId) : null;
   [['ank-von','urlaub_von'],['ank-bis','urlaub_bis'],['ank-ab','preis_ab'],['ank-preis','preis_text']].forEach(([id,k])=>document.getElementById(id).value=own?.[k]||'');
   await show();
+  return r;
+};
+})();
+</script>
+<script>
+(function(){
+/* Abholschein: alles, was der Kunde bekommt, mit offenem Betrag und Unterschriftsfeld. */
+const openOnes=b=>openPickupsFor(b).filter(x=>!x.delivered && !x.storniert);
+window.printAbholschein=function(alle){
+  const b=S.bestellungen.find(x=>x.id===currentDetailOrderId);
+  if(!b){ showToast('Bestellung nicht gefunden.','⚠'); return; }
+  if(typeof window.jspdf==='undefined'){ showToast('PDF-Modul konnte nicht geladen werden.','⚠'); return; }
+  const list=(alle ? openOnes(b) : [b]).slice().sort((a,c)=>a.id-c.id);
+  if(!list.length){ showToast('Keine offene Abholung.','ℹ'); return; }
+  const rec=invRecipient(b, S.kunden.find(x=>x.id===b.kId)), nr=x=>'#'+String(x.id).padStart(5,'0');
+  const body=[]; let total=0, open=0;
+  list.forEach(x=>{
+    x.items.forEach(it=>{
+      const preis=it.preis!=null ? it.preis : (hasVariant(it.prod)?0:(S.preise[it.prod]||0));
+      const name=prodLabel(it)+(it.wunsch && !it.varianteName ? ` (${it.wunsch})` : '');
+      body.push(['[  ]', String(it.stueck)+'×', name, nr(x), pdfMoney(r2(preis*it.stueck))]);
+    });
+    total+=displayTotal(x);
+    if(!x.paid) open+=x.vorauszahlung>0 ? restAmount(x) : displayTotal(x);
+  });
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  const text=(t,x,y,size,bold,o)=>{ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size); doc.text(String(t),x,y,o); };
+  text('Abholschein',18,22,22,true);
+  text(invSender().name,192,22,10,false,{align:'right'});
+  text('Kunde: '+rec.name,18,34,12,true);
+  text('Ausgestellt am '+new Date().toLocaleDateString('de-AT'),18,40,9);
+  doc.autoTable({ startY:46, margin:{left:18,right:18,bottom:25}, theme:'striped',
+    head:[['OK','Menge','Artikel','Bestellung','Betrag']], body,
+    headStyles:{fillColor:[40,42,50]}, columnStyles:{0:{cellWidth:12},1:{cellWidth:17},3:{cellWidth:25},4:{cellWidth:28,halign:'right'}} });
+  let y=doc.lastAutoTable.finalY+10;
+  if(y>240){ doc.addPage(); y=25; }
+  text('Gesamtbetrag: '+pdfMoney(r2(total)),192,y,11,false,{align:'right'});
+  text(open>0 ? 'Noch zu bezahlen: '+pdfMoney(r2(open)) : 'Bereits bezahlt',192,y+7,13,true,{align:'right'});
+  doc.line(18,y+30,90,y+30); doc.line(120,y+30,192,y+30);
+  text('Datum',18,y+35,9); text('Ware erhalten (Unterschrift)',120,y+35,9);
+  doc.save(`Abholschein-${nr(b).slice(1)}.pdf`);
+  showToast('Abholschein wird heruntergeladen. ⭳');
+};
+const detail=window.openOrderDetail;
+window.openOrderDetail=function(id){
+  const r=detail.apply(this,arguments);
+  const b=S.bestellungen.find(x=>x.id===id);
+  document.getElementById('od-abhol-alle').style.display = b && openOnes(b).length>1 ? '' : 'none';
   return r;
 };
 })();
