@@ -3742,7 +3742,7 @@ alter table profiles add column if not exists adresse text;</pre>
 <li><b>Über die App:</b> Version, Update-Prüfung, <b>„Was ist neu“</b> (Neuerungen seit deinem letzten Besuch) und die Einführungstour.</li>
 <li><b>Gefahrenzone:</b> Alle Bestellungen löschen oder alles zurücksetzen. Betrifft alle Geräte und lässt sich nicht rückgängig machen.</li>
 </ul>
-<p><b>Updates erkennen:</b> Erscheint eine neue Version, zeigt die App unten das Banner „Update verfügbar“ mit dem Knopf „Jetzt aktualisieren“. Beim nächsten Start erklärt das Fenster „Was ist neu“, was sich geändert hat.</p>
+<p><b>Updates erkennen:</b> Erscheint eine neue Version, zeigt die App unten das Banner „Neue Software verfügbar“ mit dem Knopf „Jetzt herunterladen“. Beim nächsten Start erklärt das Fenster „Was ist neu“, was sich geändert hat.</p>
 </section>
 <section class="hb-ch" id="hb-ch-9"><h1>9. Häufige Fragen und Fehlerbehebung</h1>
 <p><b>Der Scanner erkennt die Karte nicht.</b> Strichcode quer halten, Abstand verändern, Display-Helligkeit der Karte erhöhen (Vollbild nutzen), Blitzlicht-Knopf probieren. Der Kamerazugriff muss erlaubt sein. Notfalls die Kartennummer eintippen.</p>
@@ -3760,9 +3760,9 @@ alter table profiles add column if not exists adresse text;</pre>
 <div id="update-banner">
   <div class="ub-text">
     <span class="ub-ic">⟲</span>
-    <div><div>Update verfügbar</div><div class="ub-sub" id="ub-version">Neue Version von NicoFlow</div></div>
+    <div><div>Neue Software verfügbar</div><div class="ub-sub" id="ub-version">Neue Version von NicoFlow</div></div>
   </div>
-  <button class="btn btn-primary btn-sm" onclick="applyUpdate()">Jetzt aktualisieren</button>
+  <button class="btn btn-primary btn-sm" onclick="applyUpdate()">⬇ Jetzt herunterladen</button>
 </div>
 
 <script>
@@ -9478,6 +9478,8 @@ if('serviceWorker' in navigator){
         if(document.visibilityState==='visible') reg.update();
       });
       refreshVersionDisplay();
+      // Auch bei dauerhaft offener App regelmäßig nach neuer Software suchen
+      setInterval(()=>{ if(!document.hidden) reg.update().catch(()=>{}); }, 60000);
     }).catch(err=>{
       swRegError=err; /* z.B. sw.js nicht erreichbar (404) oder unsicherer Kontext */
       refreshVersionDisplay();

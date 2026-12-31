@@ -1,6 +1,6 @@
 // NicoFlow Service Worker
 // Versionsnummer hochzählen, wenn sich index.html / Assets ändern -> erzwingt Update beim nächsten Start.
-const APP_VERSION = '17.8.0'; // Besteller registrieren sich mit Vor- und Nachname
+const APP_VERSION = '17.9.0'; // Besteller registrieren sich mit Vor- und Nachname
 const CACHE_NAME = 'nicoflow-' + APP_VERSION;
 const ASSETS = [
   './',
@@ -16,7 +16,10 @@ const ASSETS = [
 // Installation: neue Version cachen, aber noch nicht aktivieren (wartet auf Bestätigung der Seite)
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    // Jede Datei einzeln: eine fehlende Datei darf das Update nicht verhindern.
+    caches.open(CACHE_NAME).then((cache) => Promise.allSettled(
+      ASSETS.map((url) => cache.add(new Request(url, { cache: 'reload' })))
+    ))
   );
 });
 // Aktivierung: alte Caches (vorherige Versionen) aufräumen
