@@ -3225,6 +3225,7 @@ alter table profiles add column if not exists adresse text;</pre>
       <button class="btn btn-primary" id="od-lieferschein-btn" style="display:none" onclick="printLieferscheinFromDetail()">📦 Lieferschein herunterladen</button>
       <button class="btn btn-ghost" onclick="printAbholschein(false)">🧾 Abholschein</button>
       <button class="btn btn-ghost" id="od-abhol-alle" style="display:none" onclick="printAbholschein(true)">🧾 Abholschein (alle offenen)</button>
+      <button class="btn btn-ghost" onclick="printTreuekarte()">⭐ Treuekarte</button>
       <button class="btn btn-primary" id="od-rechnung-btn" onclick="printInvoiceFromDetail()">🖨 Rechnung herunterladen</button>
     </div>
   </div>
@@ -10816,6 +10817,36 @@ window.onLoggedIn=async function(){
   return r;
 };
 })();
+</script>
+<script>
+/* Treuekarte je Kunde als PDF (zum Ausdrucken). */
+window.printTreuekarte=async function(){
+  const b=S.bestellungen.find(x=>x.id===currentDetailOrderId);
+  if(!b){ showToast('Bestellung nicht gefunden.','⚠'); return; }
+  if(typeof window.jspdf==='undefined'){ showToast('PDF-Modul konnte nicht geladen werden.','⚠'); return; }
+  const { data }=await sb.from('lieferant_hinweis').select('*').eq('user_id',currentUserId).maybeSingle();
+  const seit=data?.treue_seit||'';
+  const n=S.bestellungen.filter(x=>x.delivered && !x.storniert && x.fuerLieferant===b.fuerLieferant
+    && (b.fuerLieferant ? x.userId===b.userId && x.lieferantId===b.lieferantId : x.kId===b.kId)
+    && String(x.date).slice(0,10)>=seit).length;
+  const now=n && n%10===0 ? 10 : n%10, full=Math.floor(n/10);
+  const name=invRecipient(b, S.kunden.find(x=>x.id===b.kId)).name;
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a6',orientation:'landscape'});
+  const text=(t,x,y,size,bold,o)=>{ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(size); doc.text(t,x,y,o); };
+  doc.setDrawColor(199,138,18); doc.setLineWidth(0.8); doc.roundedRect(5,5,138,95,4,4);
+  text('Treuekarte',12,18,18,true);
+  text(String(invSender().name),136,18,9,false,{align:'right'});
+  text(String(name),12,27,12,true);
+  for(let i=0;i<10;i++){
+    const x=22+(i%5)*26, y=44+Math.floor(i/5)*23;
+    if(i<now){ doc.setFillColor(199,138,18); doc.circle(x,y,9,'FD'); doc.setTextColor(255); } else { doc.circle(x,y,9,'S'); doc.setTextColor(170); }
+    text(String(i+1),x,y+1.6,12,true,{align:'center'}); doc.setTextColor(0);
+  }
+  text(`${now} von 10 Stempeln`+(full?` · volle Karten: ${full}`:'')+` · Stand ${new Date().toLocaleDateString('de-AT')}`,12,82,9);
+  if(data?.treue_text) text(doc.splitTextToSize(data.treue_text,122).slice(0,2),12,89,10);
+  doc.save(`Treuekarte-${String(name).replace(/[^\p{L}\p{N}]+/gu,'-')}.pdf`);
+  showToast('Treuekarte wird heruntergeladen. ⭳');
+};
 </script>
 </body>
 </html>
