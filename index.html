@@ -10850,5 +10850,37 @@ window.printTreuekarte=async function(){
   showToast('Treuekarte wird heruntergeladen. ⭳');
 };
 </script>
+<script>
+(function(){
+/* Offene Beträge je Kunde (Ware erhalten, noch nicht bezahlt) mit fertiger Erinnerung. */
+let list=[];
+function collect(){
+  const map={};
+  S.bestellungen.filter(b=>b.delivered && !b.paid && !b.storniert &&
+    (b.fuerLieferant ? b.lieferantId===currentUserId : b.userId===currentUserId)).forEach(b=>{
+    const key=b.fuerLieferant ? 'u'+b.userId : 'k'+b.kId, sum=restAmount(b);
+    if(sum<=0) return;
+    const e=map[key] || (map[key]={name:invRecipient(b, S.kunden.find(x=>x.id===b.kId)).name, sum:0, nrs:[]});
+    e.sum+=sum; e.nrs.push('#'+String(b.id).padStart(5,'0'));
+  });
+  return Object.values(map).sort((a,b)=>b.sum-a.sum);
+}
+function draw(){
+  const page=document.getElementById('page-dashboard'); if(!page) return;
+  let w=document.getElementById('erinnerung-box');
+  if(!w){ w=document.createElement('div'); w.id='erinnerung-box'; w.style.cssText='background:var(--paper3);border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:13px'; page.prepend(w); }
+  list=currentUserId && ['user','special'].includes(currentRole()) ? collect() : [];
+  w.style.display=list.length?'':'none';
+  w.innerHTML=`<b>💶 Offene Beträge · ${pdfMoney(list.reduce((s,e)=>s+e.sum,0))}</b>`+list.map((e,i)=>
+    `<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div style="flex:1;min-width:0"><div>${escapeHtml(e.name)}</div><div class="ps">${e.nrs.join(', ')}</div></div><b>${pdfMoney(e.sum)}</b><button type="button" class="btn btn-primary btn-sm" onclick="erinnern(${i})">Erinnern</button></div>`).join('');
+}
+window.erinnern=i=>{
+  const e=list[i]; if(!e) return;
+  shareViaBestMethod(`Hallo ${e.name}, kurze Erinnerung: Es sind noch ${pdfMoney(e.sum)} offen (Bestellung ${e.nrs.join(', ')}). Danke!`);
+};
+const dash=window.renderDashboard;
+window.renderDashboard=function(){ const r=dash.apply(this,arguments); draw(); return r; };
+})();
+</script>
 </body>
 </html>
